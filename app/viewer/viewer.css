@@ -30,7 +30,9 @@ summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
 .layer { display: grid; grid-template-columns: auto 18px 1fr; align-items: center; gap: 6px; padding: 3px 0; }
 .layer input[type="range"] { grid-column: 3; width: 100%; }
 .swatch { width: 18px; height: 14px; }
-.legend { grid-column: 2 / 4; justify-self: start; max-width: 100%; background: var(--legend-bg); border-radius: var(--radius); padding: 2px 4px; }
+.legend-slot { grid-column: 2 / 4; justify-self: start; max-width: 100%; }
+.legend-slot:empty, .legend[hidden] { display: none; }
+.legend { display: block; max-width: 100%; background: var(--legend-bg); border-radius: var(--radius); padding: 2px 4px; }
 .feature { border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 8px; margin: 0 0 8px; background: var(--bg); }
 .feature h3 { font-size: var(--size-m); margin: 0 0 4px; }
 .feature table { width: 100%; border-collapse: collapse; font-size: var(--size-s); }

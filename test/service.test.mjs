@@ -9,10 +9,10 @@ import { serviceXml, SERVICE_ID } from "../tools/service/service.mjs";
 
 const PATHS = {
   // String.raw keeps the backslashes as written.
-  node: String.raw`D:\Kart & GIS\node\node.exe`,
-  script: String.raw`D:\Kart & GIS\hajkigo\app\server\start.mjs`,
-  workingDirectory: String.raw`D:\Kart & GIS\hajkigo`,
-  logDirectory: String.raw`D:\Kart & GIS\hajkigo\service\logs`,
+  node: String.raw`C:\Program Files\Map & GIS\node\node.exe`,
+  script: String.raw`C:\Program Files\Map & GIS\hajkigo\app\server\start.mjs`,
+  workingDirectory: String.raw`C:\Program Files\Map & GIS\hajkigo`,
+  logDirectory: String.raw`C:\Program Files\Map & GIS\hajkigo\service\logs`,
 };
 
 const element = (xml, name) => xml.match(new RegExp(`<${name}>([^<]*)</${name}>`))?.[1];

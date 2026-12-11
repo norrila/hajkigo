@@ -77,7 +77,7 @@ Priority for hajkigo: **A** needed for the workflows both upstreams serve (proje
 | Analytics (Matomo, Plausible) | yes | — | — | C |
 | Cookie notice | yes | — | — (sets no cookies) | — |
 | Windows service install | — | — | yes: WinSW v2.12.0, settings written by `tools/service/service.mjs`, restart on failure, rolling logs, clean stop within WinSW's 15 s (`docs/windows-service.md`, 2026-11-15); not yet installed on a real server | A |
-| Static site, no server (GitHub Pages) | — | yes (a JSON config beside the page) | yes: maps of public services only, search in the browser (`docs/static-site.md`, 2026-12-11) | — |
+| Static site, no server (GitHub Pages) | — | yes (a JSON config beside the page) | yes: public services, own PostGIS layers cut into tiles with click and search, COG files (`docs/static-site.md`, 2026-12-11) | — |
 | Behind IIS (reverse proxy, HTTPS) | yes: its AD sign-in expects IIS in front (`backend/.env.example`) | not checked | guide: `docs/iis.md` (ARR and URL Rewrite, own site at the root, admin closed through the proxy); not tried on a real IIS | A |
 
 ## What hajkigo has that the others lack

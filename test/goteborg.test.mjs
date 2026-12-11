@@ -19,6 +19,10 @@ const MAP_ID = "goteborg";
 const HALF_BOX_M = 600; // a 1.2 km square around the map's centre: inside the city, so data is drawn
 const ORIGIN = "https://example.org"; // any other site: CORS must let it read the answer
 const TIMEOUT_MS = 30000;
+// The address WFS returns some points just outside the asked box: 86 of 1 085, at most 46.4 m (measured
+// 2026-12-11 on this box; a 100 m box came back exact). Guess, unverified: it filters in its own CRS on the
+// box's reprojected envelope. A swapped axis order, which this test is for, is off by millions of metres.
+const BOX_SLACK_M = 100;
 
 const pool = new pg.Pool({ connectionString: process.env.HAJKIGO_DATABASE_URL });
 const { rows: [map] } = await pool.query("SELECT * FROM config.map WHERE id = $1", [MAP_ID]);
@@ -42,7 +46,8 @@ function capsQueryable(xml, name) {
   return /queryable="(1|true)"/.test(tag);
 }
 
-test("the map has its four layers", () => assert.equal(layers.length, 4));
+// Four live services, and the COG on the demo site (checked in test/static_site.test.mjs: a committed COG file).
+test("the map has its five layers", () => assert.equal(layers.length, 5));
 
 for (const l of layers.filter((x) => x.kind === "wms")) {
   test(`${l.id}: a map image in ${PROJECTION}, readable from another site`, async () => {
@@ -66,7 +71,8 @@ for (const l of layers.filter((x) => x.kind === "wfs")) {
     const { features } = await r.json();
     assert.ok(features.length > 0, "no features in the box");
     const [e, n] = features[0].geometry.coordinates;
-    assert.ok(e >= box[0] && e <= box[2] && n >= box[1] && n <= box[3], `first point ${e},${n} outside the box`);
+    assert.ok(e >= box[0] - BOX_SLACK_M && e <= box[2] + BOX_SLACK_M && n >= box[1] - BOX_SLACK_M && n <= box[3] + BOX_SLACK_M,
+      `first point ${e},${n} outside the box`);
     assert.ok(l.search_column in features[0].properties, `no ${l.search_column} column`);
   });
 }

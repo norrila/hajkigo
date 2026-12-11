@@ -12,7 +12,7 @@
     "db:init": "node tools/db/run_sql.mjs db/schema.sql",
     "db:demo": "node tools/db/run_sql.mjs db/demo_data.sql",
     "db:goteborg": "node tools/db/run_sql.mjs db/demo_goteborg.sql",
-    "site:export": "node tools/static/export_config.mjs goteborg",
+    "site:export": "node tools/static/export_site.mjs goteborg demo",
     "site:build": "npm run build && node tools/static/build_site.mjs",
     "test": "node --test test/*.test.mjs"
   },

@@ -29,7 +29,7 @@ import { workersWanted, serverShares, poolSize, RELOAD_MESSAGE, RELOADED_MESSAGE
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENV_FILE = path.join(HERE, "..", "..", ".env");
 if (fs.existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
-if (!process.env.HAJKIGO_DATABASE_URL) throw new Error("HAJKIGO_DATABASE_URL is not set (see .env.example)");
+if (!process.env.HAJKIGO_DATABASE_URL) throw new Error("HAJKIGO_DATABASE_URL is not set: run tools/db/new_password.mjs (README, Install)");
 
 const workers = workersWanted();
 const { dbConnections } = serverShares();

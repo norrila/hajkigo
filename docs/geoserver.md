@@ -7,6 +7,9 @@ only where measurement shows those two are slow. GeoServer is not reimplemented.
 GeoServer is GPL-2.0. It runs as its own program, talked to over HTTP; hajkigo never ships, bundles or links
 it (`THIRD-PARTY.md`).
 
+Paths below under `upstream/` are the reference copies of Hajk and Origo, kept in the development repository
+only; to rerun those steps, clone them there (README, Layout).
+
 ## The comparison install
 
 | Part | Where | Version | Source, checksum checked |

@@ -9,7 +9,7 @@
 --
 -- Coordinates: every map in the prototype uses SWEREF 99 TM (EPSG:3006), the
 -- national projection Swedish municipal data is delivered in. Data tables may
--- be in any SRID; tiles are cut in 3006 (see app/server/grid.mjs).
+-- be in any SRID; tiles are cut in 3006 (see app/shared/grid.mjs).
 
 CREATE SCHEMA IF NOT EXISTS config;
 

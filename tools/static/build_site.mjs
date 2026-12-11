@@ -1,5 +1,5 @@
 // build_site.mjs — the static demo site for GitHub Pages: the bundled viewer (app/dist, from
-// `npm run build`) plus the configuration files in site/api (tools/static/export_config.mjs),
+// `npm run build`) plus the files in site/ (configuration, cut tiles, search indexes: tools/static/export_site.mjs),
 // written to _site/. No server, no database, no admin page.
 // Usage: npm run build && node tools/static/build_site.mjs
 //
@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DIST = path.join(ROOT, "app", "dist");
-const API = path.join(ROOT, "site", "api");
+const SITE = path.join(ROOT, "site");
 export const OUT = path.join(ROOT, "_site");
 export const STATIC_META = '<meta name="hajkigo-static" content="1">';
 const ADMIN = /^admin[-.]/; // the admin page and its bundle: never on a public site
@@ -29,7 +29,7 @@ export function staticHtml(html) {
 
 function main() {
   if (!fs.existsSync(path.join(DIST, "index.html"))) throw new Error("app/dist/index.html missing: run npm run build first");
-  if (!fs.existsSync(path.join(API, "maps.json"))) throw new Error("site/api/maps.json missing: run tools/static/export_config.mjs");
+  if (!fs.existsSync(path.join(SITE, "api", "maps.json"))) throw new Error("site/api/maps.json missing: run tools/static/export_site.mjs");
   fs.rmSync(OUT, { recursive: true, force: true }); // only this tool's output
   fs.mkdirSync(OUT);
   for (const f of fs.readdirSync(DIST)) {
@@ -37,7 +37,7 @@ function main() {
     if (f === "index.html") fs.writeFileSync(path.join(OUT, f), staticHtml(fs.readFileSync(path.join(DIST, f), "utf8")));
     else fs.copyFileSync(path.join(DIST, f), path.join(OUT, f));
   }
-  fs.cpSync(API, path.join(OUT, "api"), { recursive: true });
+  fs.cpSync(SITE, OUT, { recursive: true }); // api/ and tiles/, beside the page
   fs.writeFileSync(path.join(OUT, ".nojekyll"), ""); // serve files as they are, no Jekyll pass
   console.log(`_site: ${fs.readdirSync(OUT).length} entries`);
 }

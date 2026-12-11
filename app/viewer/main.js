@@ -43,8 +43,10 @@ import { t } from "./i18n.js";
 import { icon, iconButton } from "./icons.js";
 import { INFO_FORMAT, INFO_FEATURE_COUNT, CLICK_TOLERANCE_PX, wmsInfoFeatures } from "../shared/featureinfo.mjs";
 import { renderTemplate } from "../shared/template.mjs";
+import { PIXEL_SIZE_M } from "../shared/wmts.mjs";
 import { wfsGetFeatureUrl, withQuery } from "../shared/wfs.mjs";
-import { searchWfs, collectHits } from "../shared/search.mjs";
+import { searchWfs, collectHits, searchIndex } from "../shared/search.mjs";
+import { toFeature } from "ol/render/Feature.js";
 import { fromExtent } from "ol/geom/Polygon.js";
 import { SKETCH_COLOURS, DEFAULT_SKETCH_COLOUR, SKETCH_SHAPES, sketchStorageKey, parseSketch, gpxCanCarry } from "../shared/sketch.mjs";
 import { PAPER_MM, MARGIN_MM, HEADER_MM, FOOTER_MM, MM_PER_INCH, printLayout, printExtent, scaleBarMetres } from "../shared/print.mjs";
@@ -85,7 +87,8 @@ const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 // A static site (tools/static/build_site.mjs) has no server: it marks the page with this meta tag
 // and holds the server's configuration answers as files beside the page. Search then asks the
-// WFS sources from the browser; own PostGIS layers, click on them and /api/features are not there.
+// WFS sources from the browser; own PostGIS layers come as tiles cut once (layer.tiles), carrying
+// their click columns, with a search index file (layer.searchIndex) (tools/static/export_site.mjs).
 const STATIC = document.querySelector('meta[name="hajkigo-static"]') !== null;
 const API = STATIC
   ? { grid: "api/grid.json", maps: "api/maps.json", map: (id) => `api/maps/${encodeURIComponent(id)}.json` }
@@ -135,7 +138,7 @@ const [grid, mapList] = await Promise.all([getJson(API.grid), getJson(API.maps)]
 const mapId = params.get("map") ?? mapList.maps[0]?.id;
 if (!mapId) throw new Error("the server has no maps configured");
 const cfg = await getJson(API.map(mapId));
-if (STATIC && cfg.layers.some((l) => l.kind === "postgis")) throw new Error(`map ${mapId}: own PostGIS layers need the server`);
+if (STATIC && cfg.layers.some((l) => l.kind === "postgis" && !l.tiles)) throw new Error(`map ${mapId}: an own PostGIS layer has no cut tiles`);
 document.title = cfg.title;
 
 proj4.defs(grid.projection, grid.proj4);
@@ -215,6 +218,13 @@ function styleFunction(layerCfg) {
 // A layer's min_zoom is in view levels and inclusive; OpenLayers' minZoom is exclusive.
 const olMinZoom = (z) => (z == null ? undefined : z - 1e-6);
 
+// A static site's tiles stop at l.tiles.maxZoom: a grid cut there makes OpenLayers stretch the
+// deepest level for the views below it instead of asking for tiles that are not there.
+function staticTileSource(l) {
+  const cut = new TileGrid({ extent: grid.tileExtent, resolutions: grid.tileResolutions.slice(0, l.tiles.maxZoom + 1), tileSize: grid.tileSize });
+  return new VectorTileSource({ format: new MVT(), tileGrid: cut, projection, url: l.tiles.url });
+}
+
 function buildLayer(l) {
   const common = { visible: l.visible, opacity: l.opacity, minZoom: olMinZoom(l.minZoom), maxZoom: l.maxZoom ?? undefined };
   let layer;
@@ -223,7 +233,7 @@ function buildLayer(l) {
       ...common,
       declutter: Boolean(l.style?.label),
       renderMode: "hybrid",
-      source: new VectorTileSource({ format: new MVT(), tileGrid, projection, url: `/tiles/${l.id}/{z}/{x}/{y}.pbf` }),
+      source: STATIC ? staticTileSource(l) : new VectorTileSource({ format: new MVT(), tileGrid, projection, url: `/tiles/${l.id}/{z}/{x}/{y}.pbf` }),
       style: styleFunction(l),
     });
   } else if (l.kind === "xyz") {
@@ -342,15 +352,21 @@ function swatch(l) {
 // (an SLD-WMS request every GeoServer and MapServer answer, also through GeoWebCache's
 // /gwc/service/wms, checked 2026-11-13 on GeoServer 2.28.6). LEGEND_OPTIONS is GeoServer's
 // vendor parameter (user manual, WMS > GetLegendGraphic > "Controlling legend appearance");
-// other servers ignore it.
+// other servers ignore it. SCALE (a GetLegendGraphic parameter, same manual page) leaves out the
+// style rules that do not draw at that scale; without it, a style with rules per scale lists each
+// class once per scale (Göteborg's buildings: 16 rows; 4 at 1:5 000; checked 2026-12-11). The
+// view's scale is its resolution over the standardized 0.28 mm pixel (OGC 07-057r7, as for WMTS).
 const LEGEND_OPTIONS = "fontAntiAliasing:true";
-function legendImage(l, loading = "lazy") {
+// GeoServer answers a 2 × 1 px image when no rule draws at the scale (checked 2026-12-11): shown as nothing.
+const EMPTY_LEGEND_PX = 2;
+const viewScale = () => Math.round(view.getResolution() / PIXEL_SIZE_M);
+function legendImage(l, loading = "lazy", scale = viewScale()) {
   // WMTS: the legend the capabilities named for the layer's style, kept with its tile matrix.
   if (l.kind === "wmts" && l.tileMatrix.legend)
     return `<img class="legend" src="${esc(l.tileMatrix.legend)}" alt="${esc(`${t.legend} ${l.title}`)}" loading="${loading}">`;
   if (l.kind !== "wms") return "";
   const q = new URLSearchParams({ SERVICE: "WMS", REQUEST: "GetLegendGraphic", VERSION: WMS_VERSION, FORMAT: "image/png",
-    LAYER: l.serviceLayer, LEGEND_OPTIONS });
+    LAYER: l.serviceLayer, LEGEND_OPTIONS, SCALE: String(scale) });
   const url = withQuery(l.url, q);
   return `<img class="legend" src="${esc(url)}" alt="${esc(`${t.legend} ${l.title}`)}" loading="${loading}">`;
 }
@@ -370,7 +386,7 @@ function renderLayerList() {
       <label for="lyr-${l.id}">${esc(l.title)}</label>
       <input type="range" min="0" max="1" step="0.05" value="${olLayers.get(l.id).getOpacity()}"
              data-opacity="${l.id}" aria-label="${t.opacity} ${esc(l.title)}">
-      ${legendImage(l)}
+      <div class="legend-slot" data-legend="${l.id}"></div>
     </div>`;
   const bgVisible = backgrounds.find((l) => olLayers.get(l.id).getVisible())?.id ?? "";
   $("#layers").innerHTML = `
@@ -381,11 +397,32 @@ function renderLayerList() {
         <div class="layer"><input type="radio" name="bg" id="bg-${l.id || "none"}" value="${l.id}" ${l.id === bgVisible ? "checked" : ""}>
         <span></span><label for="bg-${l.id || "none"}">${esc(l.title)}</label></div>`).join("")}
     </details>` : ""}`;
+  updateLegends();
+}
+// A layer's legend in the list: only while it is switched on, and for the view's scale. A slot is
+// rewritten only when its address changes, so an unchanged legend is not fetched again.
+function updateLegends() {
+  for (const slot of document.querySelectorAll("#layers [data-legend]")) {
+    const l = cfg.layers.find((x) => x.id === slot.dataset.legend);
+    const html = olLayers.get(l.id).getVisible() ? legendImage(l) : "";
+    if (slot.dataset.html !== html) {
+      slot.dataset.html = html;
+      slot.innerHTML = html;
+    }
+  }
 }
 renderLayerList();
+map.on("moveend", updateLegends);
+// "load" does not bubble, so it is caught on the way down.
+$("#layers").addEventListener("load", (ev) => {
+  if (ev.target.matches?.("img.legend")) ev.target.hidden = ev.target.naturalHeight <= EMPTY_LEGEND_PX;
+}, true);
 $("#layers").addEventListener("change", (ev) => {
   const el = ev.target;
-  if (el.dataset.layer) olLayers.get(el.dataset.layer).setVisible(el.checked);
+  if (el.dataset.layer) {
+    olLayers.get(el.dataset.layer).setVisible(el.checked);
+    updateLegends();
+  }
   if (el.name === "bg") for (const l of cfg.layers.filter((x) => x.background)) olLayers.get(l.id).setVisible(l.id === el.value);
   writeHash();
 });
@@ -566,6 +603,22 @@ $(".tool-report")?.addEventListener("click", () => (sideMode === "report" ? hide
 $(".tool-print")?.addEventListener("click", () => (sideMode === "print" ? hideSide() : showPrint()));
 $(".tool-sketch")?.addEventListener("click", () => (sideMode === "sketch" ? hideSide() : showSketch()));
 
+// A static site's own layer, clicked: what /api/info does on the server (features within the
+// tolerance of the point, nearest first, at most INFO_FEATURE_COUNT), done on the loaded tiles'
+// features. Tested by geometry, not by drawn pixels, so a parcel with no fill is found from inside.
+// A feature cut across tiles comes once per tile; its id keeps one.
+function ownFeaturesNear(l, [e, n], tolerance) {
+  const found = new Map();
+  for (const rf of olLayers.get(l.id).getFeaturesInExtent([e - tolerance, n - tolerance, e + tolerance, n + tolerance])) {
+    const f = toFeature(rf);
+    const g = f.getGeometry();
+    const [ce, cn] = g.getClosestPoint([e, n]);
+    const d = g.intersectsCoordinate([e, n]) ? 0 : Math.hypot(ce - e, cn - n);
+    if (d <= tolerance && !(found.get(f.getId())?.d <= d)) found.set(f.getId(), { f, d });
+  }
+  return [...found.values()].sort((a, b) => a.d - b.d).slice(0, INFO_FEATURE_COUNT).map((x) => x.f);
+}
+
 // One question per source, all at once: hajkigo's own /api/info for every visible PostGIS
 // layer, and one WMS GetFeatureInfo per visible, queryable WMS overlay (backgrounds are not asked).
 // A source that fails is named in a toast; the others still show.
@@ -585,7 +638,7 @@ map.on("click", async (ev) => {
   const [e, n] = ev.coordinate;
   const res = view.getResolution();
   const asks = [];
-  if (postgis.length)
+  if (postgis.length && !STATIC)
     asks.push({ title: postgis.map((l) => l.title).join(", "),
       run: getJson(`/api/info?e=${e}&n=${n}&res=${res}&layers=${postgis.map((l) => l.id).join(",")}`).then((b) => b.features) });
   for (const l of wms) {
@@ -597,6 +650,13 @@ map.on("click", async (ev) => {
   for (const l of wmtsInfo) {
     asks.push(askWms(l, infoSource(l).getFeatureInfoUrl(ev.coordinate, res, projection, { INFO_FORMAT, FEATURE_COUNT: INFO_FEATURE_COUNT })));
   }
+  // A static site's own layers: their tiles carry the click columns, so the click is answered from them.
+  if (STATIC)
+    for (const l of postgis) {
+      const fs = ownFeaturesNear(l, ev.coordinate, res * CLICK_TOLERANCE_PX);
+      if (fs.length) asks.push({ title: l.title, run: Promise.resolve().then(() =>
+        wmsInfoFeatures(l, { type: "FeatureCollection", features: fs.map((f) => geojson.writeFeatureObject(f)) })) });
+    }
   // WFS features are already in the browser: picked at the pixel, then put through the same
   // column check as a GetFeatureInfo answer.
   const picked = new Map();
@@ -659,10 +719,15 @@ $(".tool-position")?.addEventListener("click", () => {
 // ---------- search ----------
 // The static site's search: what /api/search does for WFS sources, asked from the browser.
 // The page's own minimum length and hit cap (the map's tool options) apply, as on the server.
-function searchInBrowser(text) {
+const indexes = new Map(); // layer id → its search index, read once, on the first search
+async function searchInBrowser(text) {
   const { maxHits } = cfg.toolOptions.search;
-  return collectHits(cfg.layers.filter((l) => l.searchable), (l) =>
-    searchWfs(l, l.searchUrl ?? l.url, text, maxHits, grid.projection));
+  return collectHits(cfg.layers.filter((l) => l.searchable), async (l) => {
+    if (l.kind !== "postgis") return searchWfs(l, l.searchUrl ?? l.url, text, maxHits, grid.projection);
+    // A failed read is forgotten, so the next search tries again.
+    if (!indexes.has(l.id)) indexes.set(l.id, getJson(l.searchIndex).catch((e) => { indexes.delete(l.id); throw e; }));
+    return searchIndex(l, await indexes.get(l.id), text, maxHits);
+  });
 }
 const q = $("#q");
 if (q) {
@@ -815,10 +880,10 @@ function showPrint() {
 // a box over the map's lower left corner listing the visible layers that are not background, the top
 // one first, each with the swatch or service legend the layer list shows. Legend images are loaded
 // at once (not lazily), and the print waits for them (legendLoaded).
-function printLegend() {
+function printLegend(scale) {
   const shown = cfg.layers.filter((l) => !l.background && olLayers.get(l.id).isVisible(view)).reverse();
   if (!shown.length) return "";
-  const rows = shown.map((l) => `<li>${swatch(l)}<span>${esc(l.title)}</span>${legendImage(l, "eager")}</li>`).join("");
+  const rows = shown.map((l) => `<li>${swatch(l)}<span>${esc(l.title)}</span>${legendImage(l, "eager", scale)}</li>`).join("");
   return `<div class="print-legend"><h2>${t.printLegend}</h2><ul>${rows}</ul></div>`;
 }
 // Resolves when every image in the element has loaded or failed; a failed legend is printed without
@@ -898,7 +963,7 @@ function printMap() {
     const view_ = $("#report-view");
     view_.className = "sheet";
     view_.style.width = `${layout.mapMm[0]}mm`;
-    view_.innerHTML = `<h1 style="height:${HEADER_MM}mm">${esc(choice.title)}</h1><div class="sheet-map">${img}${choice.legend ? printLegend() : ""}</div>
+    view_.innerHTML = `<h1 style="height:${HEADER_MM}mm">${esc(choice.title)}</h1><div class="sheet-map">${img}${choice.legend ? printLegend(choice.scale) : ""}</div>
       <div class="sheet-foot" style="height:${FOOTER_MM}mm">
         <div class="scale-bar-box">${scaleBarSvg(bar, (bar * 1000) / choice.scale)}</div>
         <div>${t.scale} 1:${choice.scale.toLocaleString("sv-SE")} (${choice.paper}) · ${t.gridNorth}<br>

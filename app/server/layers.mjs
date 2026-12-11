@@ -124,17 +124,19 @@ async function describeSource(pool, layer) {
 }
 
 // One tile of one layer as Mapbox Vector Tile bytes. Only the id and the
-// label column travel in the tile; attributes are fetched on click, which
-// keeps tiles small.
-function buildTileSql(layer) {
+// label column travel in the server's tiles; attributes are fetched on click,
+// which keeps tiles small. columns: more properties to carry, for the static
+// site (tools/static/export_site.mjs), where a click is answered from the tile.
+export function buildTileSql(layer, columns = []) {
   const g = quoteIdent(layer.geom_column);
   const label = layer.style?.label ? `, t.${quoteIdent(layer.style.label)} AS label` : "";
+  const extra = columns.filter((c) => c !== layer.id_column).map((c) => `, t.${quoteIdent(c)}`).join("");
   const bounds = `ST_MakeEnvelope(${TILE_EXTENT.join(", ")}, ${SRID})`;
   const envInSource = layer.srid === SRID ? "b.env" : `ST_Transform(b.env, ${layer.srid})`;
   return `
     WITH b AS (SELECT ST_TileEnvelope($1, $2, $3, ${bounds}) AS env),
     f AS (
-      SELECT t.${quoteIdent(layer.id_column)} AS id${label},
+      SELECT t.${quoteIdent(layer.id_column)} AS id${label}${extra},
              ST_AsMVTGeom(${layer.geom3006}, b.env, ${MVT_EXTENT}, ${MVT_BUFFER}, true) AS geom
         FROM ${layer.table} t, b
        WHERE t.${g} && ${envInSource}

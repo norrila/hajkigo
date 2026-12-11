@@ -62,6 +62,7 @@ Never shipped or bundled with it: separate programs, reached over HTTP or the Po
 | GeoServer (with GeoWebCache) | 2.28.6 | GPL-2.0 (GeoServer: its license/NOTICE.txt, checked); GeoWebCache LGPL-3.0 (recalled, not found in the 2.28.6 zip — unverified) | for WMS/WFS/WMTS layers | WMS/WFS/WMTS for the map, QGIS and outside parties, as in Hajk and Origo installations; see `docs/geoserver.md` |
 | Eclipse Temurin JRE | 17.0.21+9 | GPL-2.0 with Classpath Exception | with GeoServer | runs GeoServer |
 | WinSW | 2.12.0 (WinSW.NET461.exe) | MIT (its LICENSE.txt at the v2.12.0 tag, checked 2026-11-15) | on a Windows server | runs hajkigo as a Windows service; downloaded by the installer, never in the repository (`docs/windows-service.md`) |
+| GDAL | 3.13.3 | MIT (recalled, not checked in its files) | only to remake the demo's COG | `gdal_translate` reads the orthophoto WMS and writes the COG (`tools/static/make_cog.mjs`) |
 | IIS URL Rewrite and Application Request Routing | as offered by Microsoft | Microsoft's own licence terms, free download (not checked) | only behind IIS | reverse proxy and HTTPS (`docs/iis.md`) |
 
 ## Upstream code
@@ -78,3 +79,8 @@ Kept under `upstream/` for reference; not shipped.
 
 The demo map's background is OpenStreetMap tiles (© OpenStreetMap contributors, ODbL; tiles under the
 OSMF tile usage policy — fine for a demo, not for production traffic).
+
+The Göteborg map (`db/demo_goteborg.sql`) reads Göteborgs Stad's open geodata (https://opengeodata.goteborg.se):
+each service's capabilities state "Inga begränsningar (CC0)" (read 2026-12-11). `site/cog/gbg_orto_centrum.tif`
+is a 1 km cut of their orthophoto made from that service (`tools/static/make_cog.mjs`), shipped on the demo site
+under the same CC0 terms; credited on the map as "Göteborgs Stad, CC0".

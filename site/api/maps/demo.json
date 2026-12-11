@@ -1,0 +1,218 @@
+{
+  "id": "demo",
+  "title": "Demokommun",
+  "center": [
+    666000,
+    6584000
+  ],
+  "zoom": 9,
+  "tools": [
+    "search",
+    "info",
+    "measure",
+    "report",
+    "share",
+    "position",
+    "coordinates"
+  ],
+  "toolOptions": {
+    "print": {
+      "scales": [
+        200,
+        400,
+        1000,
+        2000,
+        5000,
+        10000,
+        25000,
+        50000,
+        100000,
+        200000
+      ],
+      "dpis": [
+        72,
+        150,
+        300
+      ]
+    },
+    "search": {
+      "maxHits": 10,
+      "minChars": 2
+    }
+  },
+  "accessibilityUrl": null,
+  "layers": [
+    {
+      "id": "osm",
+      "title": "OpenStreetMap",
+      "kind": "xyz",
+      "group": null,
+      "visible": true,
+      "opacity": 1,
+      "background": true,
+      "queryable": true,
+      "geometryType": null,
+      "searchable": false,
+      "searchColumn": null,
+      "searchUrl": null,
+      "style": {},
+      "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      "serviceLayer": null,
+      "tileMatrix": null,
+      "infoColumns": null,
+      "infoUrl": null,
+      "infoTemplate": null,
+      "attribution": "© OpenStreetMap contributors",
+      "minZoom": null,
+      "maxZoom": null
+    },
+    {
+      "id": "parcel",
+      "title": "Fastigheter",
+      "kind": "postgis",
+      "group": "Fastigheter och byggnader",
+      "visible": true,
+      "opacity": 1,
+      "background": false,
+      "queryable": true,
+      "geometryType": "POLYGON",
+      "searchable": true,
+      "searchColumn": "designation",
+      "searchUrl": null,
+      "style": {
+        "fill": "#00000000",
+        "label": "designation",
+        "width": 1,
+        "stroke": "#E69F00",
+        "label_min_zoom": 11
+      },
+      "url": null,
+      "serviceLayer": null,
+      "tileMatrix": null,
+      "infoColumns": [
+        "designation",
+        "area_m2"
+      ],
+      "infoUrl": null,
+      "infoTemplate": "## {designation}\n\n- Area: **{area_m2}** m²",
+      "attribution": null,
+      "minZoom": 8,
+      "maxZoom": null,
+      "tiles": {
+        "url": "tiles/parcel/{z}/{x}/{y}.pbf",
+        "maxZoom": 13
+      },
+      "searchIndex": "api/search/parcel.json"
+    },
+    {
+      "id": "building",
+      "title": "Byggnader",
+      "kind": "postgis",
+      "group": "Fastigheter och byggnader",
+      "visible": true,
+      "opacity": 1,
+      "background": false,
+      "queryable": true,
+      "geometryType": "POLYGON",
+      "searchable": false,
+      "searchColumn": null,
+      "searchUrl": null,
+      "style": {
+        "fill": "#999999",
+        "width": 0.5,
+        "stroke": "#555555"
+      },
+      "url": null,
+      "serviceLayer": null,
+      "tileMatrix": null,
+      "infoColumns": [
+        "purpose",
+        "height_m",
+        "built_year"
+      ],
+      "infoUrl": null,
+      "infoTemplate": null,
+      "attribution": null,
+      "minZoom": 8,
+      "maxZoom": null,
+      "tiles": {
+        "url": "tiles/building/{z}/{x}/{y}.pbf",
+        "maxZoom": 13
+      },
+      "searchIndex": null
+    },
+    {
+      "id": "street",
+      "title": "Gator",
+      "kind": "postgis",
+      "group": "Kommunikation",
+      "visible": true,
+      "opacity": 1,
+      "background": false,
+      "queryable": true,
+      "geometryType": "LINESTRING",
+      "searchable": true,
+      "searchColumn": "name",
+      "searchUrl": null,
+      "style": {
+        "width": 2,
+        "stroke": "#0072B2"
+      },
+      "url": null,
+      "serviceLayer": null,
+      "tileMatrix": null,
+      "infoColumns": [
+        "name",
+        "class"
+      ],
+      "infoUrl": null,
+      "infoTemplate": null,
+      "attribution": null,
+      "minZoom": null,
+      "maxZoom": null,
+      "tiles": {
+        "url": "tiles/street/{z}/{x}/{y}.pbf",
+        "maxZoom": 13
+      },
+      "searchIndex": "api/search/street.json"
+    },
+    {
+      "id": "poi",
+      "title": "Skolor och service",
+      "kind": "postgis",
+      "group": "Service",
+      "visible": true,
+      "opacity": 1,
+      "background": false,
+      "queryable": true,
+      "geometryType": "POINT",
+      "searchable": true,
+      "searchColumn": "name",
+      "searchUrl": null,
+      "style": {
+        "fill": "#009E73",
+        "width": 1.5,
+        "radius": 5,
+        "stroke": "#FFFFFF"
+      },
+      "url": null,
+      "serviceLayer": null,
+      "tileMatrix": null,
+      "infoColumns": [
+        "name",
+        "kind"
+      ],
+      "infoUrl": null,
+      "infoTemplate": null,
+      "attribution": null,
+      "minZoom": null,
+      "maxZoom": null,
+      "tiles": {
+        "url": "tiles/poi/{z}/{x}/{y}.pbf",
+        "maxZoom": 13
+      },
+      "searchIndex": "api/search/poi.json"
+    }
+  ],
+  "user": null
+}

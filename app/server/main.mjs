@@ -34,7 +34,7 @@ const ENV_FILE = path.join(ROOT, ".env");
 if (fs.existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
 
 const DATABASE_URL = process.env.HAJKIGO_DATABASE_URL;
-if (!DATABASE_URL) throw new Error("HAJKIGO_DATABASE_URL is not set (see .env.example)");
+if (!DATABASE_URL) throw new Error("HAJKIGO_DATABASE_URL is not set: run tools/db/new_password.mjs (README, Install)");
 const HOST = process.env.HAJKIGO_HOST ?? "127.0.0.1";
 const PORT = Number(process.env.HAJKIGO_PORT ?? 8080);
 const SRID = Number(PROJECTION.split(":")[1]);

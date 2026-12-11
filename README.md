@@ -4,8 +4,13 @@ A fast web map for Swedish municipalities: one Node process serves the map, vect
 search and click queries, and an admin page. Built after measuring Hajk (https://github.com/hajkmap/Hajk) and
 Origo (https://github.com/origo-map/origo) — see `tools/bench/results/load_bench.csv`.
 
-**Demo**: https://norrila.github.io/hajkigo/ — Göteborgs Stad's open data (CC0), a static site with no server
-(`docs/static-site.md`).
+**Demo**: https://norrila.github.io/hajkigo/ — Göteborgs Stad's open data (CC0) with an orthophoto COG, and an
+invented town from PostGIS cut into tiles; a static site with no server (`docs/static-site.md`).
+
+**History**: this repository is a published copy of the project's committed tree, so it starts with a single
+commit. Development, since 2026-11-12, happens in a private repository together with the
+reference copies of Hajk and Origo used for the benchmarks; each release here is a new commit made from it
+(`tools/release/export_public.mjs`).
 
 - **Viewer** (`/`): layers with groups, opacity and legend; search over own layers and WFS sources; click for
   information (own layers, WMS GetFeatureInfo, WFS) with Markdown templates; measure length and area; draw
@@ -32,7 +37,7 @@ Needs Node.js 22 or newer. In a PowerShell window, from the repository folder (t
 5. `npm start` and open http://127.0.0.1:8080/ (admin: http://127.0.0.1:8080/admin).
 
 Settings (in `.env`): `HAJKIGO_DATABASE_URL`, `HAJKIGO_HOST` (default 127.0.0.1), `HAJKIGO_PORT` (8080),
-`HAJKIGO_WORKERS` (server processes, default 1; 4 served about twice the tiles on a 24-core machine, see `app/server/shares.mjs`), `HAJKIGO_TILE_CACHE_MB` (whole server, split
+`HAJKIGO_WORKERS` (server processes, default 1; 4 served about twice the tiles on a 24-core machine, see `app/server/shares.mjs` and `tools/bench/results/tile_load.csv`), `HAJKIGO_TILE_CACHE_MB` (whole server, split
 between workers; default 1/16 of RAM, max 512), `HAJKIGO_DB_CONNECTIONS` (whole server, default one per core),
 `HAJKIGO_LOG_REQUESTS`, `HAJKIGO_PUBLIC_URLS` (service addresses as the browser sees them behind IIS, see `docs/iis.md`); sign-in and groups: `HAJKIGO_AUTH` and the settings in `docs/sign-in.md`, which also says how to try sign-in
 on this machine without IIS (`tools/signin/dev_proxy.mjs`). `npm start` refuses to start if PostgreSQL lacks the free connections it needs.
@@ -44,13 +49,13 @@ Running as a Windows service: `docs/windows-service.md` (WinSW; you download one
 
 ## Layout
 
-- `app/server/` — `start.mjs` (launches one `main.mjs` worker per core), HTTP server (`main.mjs`),
+- `app/server/` — `start.mjs` (launches `HAJKIGO_WORKERS` `main.mjs` workers, default 1), HTTP server (`main.mjs`),
   shared settings (`shares.mjs`), layer configuration / tile SQL (`layers.mjs`)
 - `test/` — `npm test`
 - `app/shared/grid.mjs` — the one definition of projection and tile grid
 - `app/viewer/`, `app/admin/` — pages; `npm run build` bundles them into `app/dist/`
 - `db/` — database setup, schema, demo data
-- `site/api/`, `tools/static/`, `.github/workflows/pages.yml` — the static demo site (`docs/static-site.md`)
+- `site/`, `tools/static/`, `.github/workflows/pages.yml` — the static demo site (`docs/static-site.md`)
 - `tools/release/export_public.mjs` — copies the committed tree for the public repository
 - `tools/bench/` — page-load benchmark (`load_bench.mjs`), tile load test with simulated users
   (`tile_load.mjs`) and their results; `tools/db/` — database helpers

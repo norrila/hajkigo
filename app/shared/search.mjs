@@ -30,3 +30,18 @@ export async function collectHits(sources, run) {
     ? [{ layer: sources[i].id, title: sources[i].title, message: a.reason?.message ?? String(a.reason) }] : []));
   return { hits, failed };
 }
+
+// The static site's search over an own PostGIS layer: a prefix match on the index file
+// tools/static/export_site.mjs writes ([{ id, label, extent, properties }], sorted by label),
+// case-insensitive, as the server's lower(column) LIKE 'text%' ORDER BY column.
+export function searchIndex(layer, entries, text, maxHits) {
+  const prefix = text.toLowerCase();
+  const hits = [];
+  for (const e of entries) {
+    if (!e.label.toLowerCase().startsWith(prefix)) continue;
+    hits.push({ layer: layer.id, layerTitle: layer.title, id: e.id, label: e.label, extent: e.extent,
+      feature: { layer: layer.id, layerTitle: layer.title, id: e.id, properties: e.properties, geometry: null } });
+    if (hits.length === maxHits) break;
+  }
+  return hits;
+}

@@ -1,6 +1,10 @@
 {
   "maps": [
     {
+      "id": "demo",
+      "title": "Demokommun"
+    },
+    {
       "id": "goteborg",
       "title": "Göteborg (öppna data)"
     }

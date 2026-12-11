@@ -3,7 +3,12 @@
 // (express "compression"), so Origo is served the same way here; otherwise the
 // comparison would measure the server, not the app.
 //
-// Usage: node tools/bench/serve_static.mjs <folder> <port>
+// Also answers a single byte range (RFC 9110, section 14: "Range: bytes=a-b", "a-", "-n") with 206, as
+// GitHub Pages and IIS do for static files, so a cloud-optimised GeoTIFF can be read from it (the static
+// demo site, docs/static-site.md). Several ranges in one request get the whole file (200), which the
+// RFC allows.
+//
+// Usage: node tools/bench/serve_static.mjs <folder> <port>   (port 0: any free port, printed)
 // Stdlib only: node:http, node:fs, node:zlib.
 
 import http from "node:http";
@@ -34,11 +39,13 @@ const TYPES = {
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
   ".geojson": "application/geo+json",
+  ".pbf": "application/x-protobuf",
+  ".tif": "image/tiff",
 };
 // Same rule as the npm "compression" package Hajk uses: text types only.
 const COMPRESSIBLE = /^(text\/|application\/(json|geo\+json)|image\/svg)/;
 
-http
+const server = http
   .createServer((req, res) => {
     const urlPath = decodeURIComponent(new URL(req.url, "http://x").pathname);
     let file = path.join(ROOT, urlPath);
@@ -55,12 +62,28 @@ http
       return;
     }
     const type = TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream";
+    const size = fs.statSync(file).size;
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
+    if (range && (range[1] || range[2])) {
+      // "-n" is the last n bytes; an end past the file is cut to its last byte.
+      const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      if (start > end || start >= size) {
+        res.writeHead(416, { "Content-Range": `bytes */${size}` }).end();
+        return;
+      }
+      res.writeHead(206, { "Content-Type": type, "Accept-Ranges": "bytes", "Content-Range": `bytes ${start}-${end}/${size}`,
+        "Content-Length": end - start + 1 });
+      fs.createReadStream(file, { start, end }).pipe(res);
+      return;
+    }
     const gzip = COMPRESSIBLE.test(type) && /\bgzip\b/.test(req.headers["accept-encoding"] ?? "");
     res.writeHead(200, {
       "Content-Type": type,
+      "Accept-Ranges": "bytes",
       ...(gzip ? { "Content-Encoding": "gzip" } : {}),
     });
     const stream = fs.createReadStream(file);
     (gzip ? stream.pipe(zlib.createGzip()) : stream).pipe(res);
   })
-  .listen(PORT, () => console.log(`serving ${ROOT} on http://localhost:${PORT}`));
+  .listen(PORT, () => console.log(`serving ${ROOT} on http://localhost:${server.address().port}`));
