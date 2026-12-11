@@ -50,7 +50,21 @@ hajkigo's server nor GeoServer is in between. So whoever can fetch the file's ad
   map, so the browser sends its sign-in with each range request and needs no CORS. IIS's static file handler
   answers range requests itself (not yet checked on the test machine). hajkigo's layer groups hide a layer's
   configuration only, not a file's address: the file host must refuse visitors outside the group.
-  No reverse proxy to a separate server is needed for files IIS can read from disk.
+  No reverse proxy to a separate server is needed for files IIS can read from disk (`docs/iis.md`, "COG files").
+- **Not from hajkigo's own server**: it serves the pages and its API, and answers no byte ranges, so a COG
+  layer's `url` always points at a file host.
+
+## Known limits
+
+- A search hit from an index file zooms to the feature's box and shows its card, but draws no outline: the
+  index holds boxes, not geometries, to stay small.
+- The Göteborg COG layer reads from the published site (`PAGES_URL` in `tools/static/export_site.mjs`), so it is
+  blank until the site is pushed, and a fork's site still reads this one's file.
+- Göteborg's address WFS returns some points up to 46.4 m outside the box asked for (86 of 1 085, measured
+  2026-12-11); the viewer draws them, and `test/goteborg.test.mjs` allows 100 m.
+- Tiles are cut to level 13 (1 m per pixel) and enlarged past it: fine lines stay sharp to the last view
+  level, but a layer whose detail needs more than 12.5 cm steps would need a deeper cut (four times the files
+  per level).
 
 ## Publish
 

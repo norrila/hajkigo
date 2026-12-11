@@ -144,7 +144,23 @@ Then from a phone: Tailscale on, `http://<this machine's address from tailscale 
 off (mobile data), it does not. hajkigo (8080) and GeoServer (8090) listen on 127.0.0.1 only and cannot be reached
 from the network at all; IIS is the only way in.
 
+## COG files
+
+A COG layer is read by the browser straight from the file's address with HTTP range requests; neither hajkigo
+nor GeoServer is in between, and hajkigo's own server answers no byte ranges. So IIS serves the files itself:
+
+1. Put the `.tif` files in a folder under the site (for example `C:\hajkigo-data\cog`) and add it as a virtual
+   directory `/cog`. IIS's static file handler answers range requests (206) on its own; no proxy rule is needed.
+2. Give the layer the address the browser will use, on the same site as the map (`https://kommun.se/cog/x.tif`):
+   same site means the browser needs no CORS headers and sends its sign-in with each request.
+3. Restricted files: put `/cog` behind the same sign-in as the map ("Sign-in (optional)" above). hajkigo's access
+   groups hide a layer's configuration only, not the file's address: IIS is what refuses a visitor outside
+   the group. Open data needs none of this, and can sit on any static host (`docs/static-site.md`).
+
 ## What is not covered yet
+
+- COG files from IIS (above): not yet tried on the test machine — range answers, the `.tif` MIME type
+  (`image/tiff`) and the sign-in on range requests are each to be checked once.
 
 - GeoServer's admin pages through IIS: left out on purpose; use them on this machine (http://127.0.0.1:8090/geoserver/web/).
   A new service path a map needs goes into the geoserver rule; `tools/signin/dev_proxy.mjs` reads the same rule.
