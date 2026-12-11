@@ -34,7 +34,7 @@ const layer = (over) => ({ id: "x", kind: "wms", url: "https://example.org/wms",
 
 test("a map of public https services, and own layers with cut tiles, passes", () => {
   assert.deepEqual(checkStaticMap({ layers: [layer(), layer({ id: "y", kind: "wfs" }),
-    layer({ id: "own", kind: "postgis", url: null, tiles: { url: staticTileUrl("own"), maxZoom: 13 } })] }), []);
+    layer({ id: "own", kind: "postgis", url: null, tiles: { url: staticTileUrl("own"), maxZoom: 13, extent: [0, 0, 1, 1] } })] }), []);
 });
 
 test("tile range: the grid's top-left tile, and a box across a tile edge", () => {
@@ -58,6 +58,7 @@ test("index search: case-insensitive prefix, capped, the feature carried", () =>
 test("refused: own PostGIS layers, http, this machine, private and Tailscale addresses", () => {
   const problems = checkStaticMap({ layers: [
     layer({ id: "pg", kind: "postgis", url: null }), // no cut tiles
+    layer({ id: "noext", kind: "postgis", url: null, tiles: { url: staticTileUrl("noext"), maxZoom: 13 } }), // no extent
     layer({ id: "plain", url: "http://example.org/wms" }),
     layer({ id: "local", url: "https://127.0.0.1:8090/geoserver/wms" }),
     layer({ id: "lan", url: "https://192.168.1.5/wms" }),
@@ -65,7 +66,7 @@ test("refused: own PostGIS layers, http, this machine, private and Tailscale add
     layer({ id: "rel", url: "/geoserver/wms" }),
     layer({ id: "search", searchUrl: "https://localhost/wfs" }),
   ] });
-  for (const id of ["pg", "plain", "local", "lan", "ts", "rel", "search"])
+  for (const id of ["pg", "noext", "plain", "local", "lan", "ts", "rel", "search"])
     assert.ok(problems.some((p) => p.startsWith(`${id}:`)), `${id} not refused: ${problems.join("; ")}`);
 });
 
@@ -79,7 +80,16 @@ test("the committed site/api: every map passes, and its search sources name thei
     // An own layer's search index and at least one tile are there.
     for (const l of map.layers.filter((x) => x.kind === "postgis")) {
       if (l.searchIndex) assert.ok(fs.existsSync(path.join(SITE_API, "..", l.searchIndex)), `${l.searchIndex} missing`);
-      assert.ok(fs.existsSync(path.join(SITE_API, "..", "tiles", l.id)), `tiles of ${l.id} missing`);
+      // Every tile the viewer can ask for (inside the extent, levels 0 to maxZoom) is a file: no 404s.
+      // A level the layer does not draw (below its minimum zoom) is not asked for.
+      for (let z = 0; z <= l.tiles.maxZoom; z++) {
+        if (!fs.existsSync(path.join(SITE, "tiles", l.id, String(z)))) continue;
+        const { x, y } = tileRange(l.tiles.extent, z);
+        for (let tx = x[0]; tx <= x[1]; tx++)
+          for (let ty = y[0]; ty <= y[1]; ty++)
+            assert.ok(fs.existsSync(path.join(SITE, "tiles", l.id, String(z), String(tx), `${ty}.pbf`)), `${l.id} ${z}/${tx}/${ty} missing`);
+      }
+      assert.ok(fs.existsSync(path.join(SITE, "tiles", l.id, String(l.tiles.maxZoom))), `tiles of ${l.id} missing`);
     }
   }
 });

@@ -8,7 +8,8 @@ written to files. The site holds no database, no admin page and nothing that cou
 - **Public services** (WMS, WMTS, WFS, XYZ) over https that send CORS headers and answer in EPSG:3006. The
   browser asks them itself, and searches WFS sources itself.
 - **Own PostGIS layers**, cut once into vector tiles (`site/tiles/<layer>/<z>/<x>/<y>.pbf`, levels up to 13,
-  1 m per pixel; the viewer over-zooms past it). Each tile carries the layer's click columns, so a click is
+  1 m per pixel; the viewer over-zooms past it). Every tile inside the layer's extent is a file, a blank one
+  empty, and the viewer asks for none outside it, so a visitor's console shows no 404s. Each tile carries the layer's click columns, so a click is
   answered from the tile, and a searchable layer gets an index file (`site/api/search/<layer>.json`, a prefix
   match as the server's). A search hit zooms to the feature's box; it has no outline.
 - **COG** (cloud-optimised GeoTIFF) files placed in `site/`: the browser reads only the byte ranges it needs,

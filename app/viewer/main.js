@@ -138,7 +138,7 @@ const [grid, mapList] = await Promise.all([getJson(API.grid), getJson(API.maps)]
 const mapId = params.get("map") ?? mapList.maps[0]?.id;
 if (!mapId) throw new Error("the server has no maps configured");
 const cfg = await getJson(API.map(mapId));
-if (STATIC && cfg.layers.some((l) => l.kind === "postgis" && !l.tiles)) throw new Error(`map ${mapId}: an own PostGIS layer has no cut tiles`);
+if (STATIC && cfg.layers.some((l) => l.kind === "postgis" && !l.tiles?.extent)) throw new Error(`map ${mapId}: an own PostGIS layer has no cut tiles, or no extent for them`);
 document.title = cfg.title;
 
 proj4.defs(grid.projection, grid.proj4);
@@ -219,9 +219,13 @@ function styleFunction(layerCfg) {
 const olMinZoom = (z) => (z == null ? undefined : z - 1e-6);
 
 // A static site's tiles stop at l.tiles.maxZoom: a grid cut there makes OpenLayers stretch the
-// deepest level for the views below it instead of asking for tiles that are not there.
+// deepest level for the views below it instead of asking for tiles that are not there. The grid keeps
+// the full grid's origin, so tile numbers are unchanged, but its extent is the layer's data
+// (l.tiles.extent): OpenLayers asks for no tile outside a grid's extent, and every tile inside it was
+// written (tools/static/export_site.mjs), so no request is answered 404.
 function staticTileSource(l) {
-  const cut = new TileGrid({ extent: grid.tileExtent, resolutions: grid.tileResolutions.slice(0, l.tiles.maxZoom + 1), tileSize: grid.tileSize });
+  const cut = new TileGrid({ origin: [grid.tileExtent[0], grid.tileExtent[3]], extent: l.tiles.extent,
+    resolutions: grid.tileResolutions.slice(0, l.tiles.maxZoom + 1), tileSize: grid.tileSize });
   return new VectorTileSource({ format: new MVT(), tileGrid: cut, projection, url: l.tiles.url });
 }
 

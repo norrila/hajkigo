@@ -100,7 +100,13 @@
       "maxZoom": null,
       "tiles": {
         "url": "tiles/parcel/{z}/{x}/{y}.pbf",
-        "maxZoom": 13
+        "maxZoom": 13,
+        "extent": [
+          660002.0328276708,
+          6578002.020019904,
+          671997.9966597281,
+          6589997.99510606
+        ]
       },
       "searchIndex": "api/search/parcel.json"
     },
@@ -137,7 +143,13 @@
       "maxZoom": null,
       "tiles": {
         "url": "tiles/building/{z}/{x}/{y}.pbf",
-        "maxZoom": 13
+        "maxZoom": 13,
+        "extent": [
+          660012.2098166448,
+          6578014.683803439,
+          671987.9844726258,
+          6589985.136998159
+        ]
       },
       "searchIndex": null
     },
@@ -172,7 +184,13 @@
       "maxZoom": null,
       "tiles": {
         "url": "tiles/street/{z}/{x}/{y}.pbf",
-        "maxZoom": 13
+        "maxZoom": 13,
+        "extent": [
+          660000,
+          6578000,
+          672000,
+          6590000
+        ]
       },
       "searchIndex": "api/search/street.json"
     },
@@ -209,7 +227,13 @@
       "maxZoom": null,
       "tiles": {
         "url": "tiles/poi/{z}/{x}/{y}.pbf",
-        "maxZoom": 13
+        "maxZoom": 13,
+        "extent": [
+          660080.659333311,
+          6578010.242223508,
+          671972.1043295729,
+          6589989.166024838
+        ]
       },
       "searchIndex": "api/search/poi.json"
     }

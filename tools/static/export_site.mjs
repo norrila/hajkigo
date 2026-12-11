@@ -3,7 +3,10 @@
 //   site/api/grid.json, maps.json, maps/<id>.json   — /api/grid, /api/maps, /api/maps/<id>
 //   site/tiles/<layer>/<z>/<x>/<y>.pbf                — an own PostGIS layer's vector tiles, cut once,
 //                                                       carrying the click columns (a click is answered
-//                                                       from the tile; there is no /api/info)
+//                                                       from the tile; there is no /api/info). Every tile
+//                                                       inside the layer's extent is a file, a blank one
+//                                                       empty, and the viewer asks for none outside it
+//                                                       (tiles.extent), so no request is answered 404.
 //   site/api/search/<layer>.json                       — its search index (there is no /api/search)
 // site/cog/ (tools/static/make_cog.mjs) is left as it is. Run this after changing those maps or their
 // data, and commit site/: the site is built from these
@@ -49,6 +52,8 @@ export function checkStaticMap(map) {
   const problems = [];
   for (const l of map.layers) {
     if (l.kind === "postgis" && l.tiles?.url !== staticTileUrl(l.id)) problems.push(`${l.id}: own PostGIS layer without cut tiles`);
+    else if (l.kind === "postgis" && !(l.tiles.extent?.length === 4 && l.tiles.extent.every(Number.isFinite)))
+      problems.push(`${l.id}: cut tiles without their extent (the viewer would ask for tiles that are not there)`);
     for (const u of layerUrls(l)) {
       let url;
       try {
@@ -76,21 +81,28 @@ export function tileRange(extent, z) {
 
 const sqlString = (s) => `'${String(s).replaceAll("'", "''")}'`;
 
-async function cutTiles(pool, layer) {
+// The layer's data extent in EPSG:3006, [minE, minN, maxE, maxN].
+async function layerExtent(pool, layer) {
   const { rows: [e] } = await pool.query(
     `SELECT ST_XMin(x) AS e0, ST_YMin(x) AS n0, ST_XMax(x) AS e1, ST_YMax(x) AS n1
        FROM (SELECT ST_Extent(${layer.geom3006}) AS x FROM ${layer.table} t) s`);
   if (e.e0 == null) throw new Error(`layer ${layer.id}: no features to cut`);
+  return [e.e0, e.n0, e.e1, e.n1];
+}
+
+async function cutTiles(pool, layer, extent) {
   const sql = buildTileSql(layer, layer.infoColumns);
-  let files = 0, bytes = 0;
+  let files = 0, empty = 0, bytes = 0;
   for (let z = 0; z <= STATIC_TILE_MAX_ZOOM; z++) {
     if (belowMinZoom(layer, z)) continue;
-    const { x, y } = tileRange([e.e0, e.n0, e.e1, e.n1], z);
+    const { x, y } = tileRange(extent, z);
     for (let tx = x[0]; tx <= x[1]; tx++) {
       for (let ty = y[0]; ty <= y[1]; ty++) {
         const { rows } = await pool.query(sql, [z, tx, ty]);
-        const mvt = rows[0]?.mvt;
-        if (!mvt?.length) continue; // an empty tile is left out; the viewer draws nothing there
+        // A blank tile is an empty file (MVT with no layers, which OpenLayers reads as no features):
+        // left out, it would be a 404 in the visitor's console.
+        const mvt = rows[0]?.mvt ?? Buffer.alloc(0);
+        if (!mvt.length) empty++;
         const file = path.join(SITE_TILES, layer.id, String(z), String(tx), `${ty}.pbf`);
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, mvt);
@@ -99,7 +111,7 @@ async function cutTiles(pool, layer) {
       }
     }
   }
-  return { files, bytes };
+  return { files, empty, bytes };
 }
 
 async function writeIndex(pool, layer) {
@@ -123,13 +135,16 @@ async function main(ids) {
   const pool = new pg.Pool({ connectionString: process.env.HAJKIGO_DATABASE_URL });
   try {
     const config = await loadConfig(pool);
+    const extents = new Map();
+    for (const id of ids) for (const l of publicMap(config, id, ANONYMOUS, AS_IS)?.layers ?? [])
+      if (l.kind === "postgis" && !extents.has(l.id)) extents.set(l.id, await layerExtent(pool, config.layers.get(l.id)));
     const maps = ids.map((id) => {
       const map = publicMap(config, id, ANONYMOUS, AS_IS);
       if (!map) throw new Error(`map ${id}: not found, or not open to anonymous visitors`);
       // An own layer gets its cut tiles, its click columns and its search index in place of the server.
       for (const l of map.layers.filter((x) => x.kind === "postgis")) {
         const raw = config.layers.get(l.id);
-        l.tiles = { url: staticTileUrl(l.id), maxZoom: STATIC_TILE_MAX_ZOOM };
+        l.tiles = { url: staticTileUrl(l.id), maxZoom: STATIC_TILE_MAX_ZOOM, extent: extents.get(l.id) };
         l.infoColumns = raw.infoColumns;
         l.searchIndex = l.searchable ? staticIndexUrl(l.id) : null;
       }
@@ -148,13 +163,12 @@ async function main(ids) {
     write("maps.json", { maps: list, user: null });
     for (const m of maps) write(path.join("maps", `${m.id}.json`), { ...m, user: null });
 
-    const own = [...new Set(maps.flatMap((m) => m.layers.filter((l) => l.kind === "postgis").map((l) => l.id)))];
-    for (const id of own) {
+    for (const [id, extent] of extents) {
       const layer = config.layers.get(id);
       const t0 = performance.now();
-      const { files, bytes } = await cutTiles(pool, layer);
+      const { files, empty, bytes } = await cutTiles(pool, layer, extent);
       const indexed = layer.search_column ? await writeIndex(pool, layer) : 0;
-      console.log(`${id}: ${files} tiles, ${(bytes / 1048576).toFixed(1)} MB${indexed ? `, ${indexed} in the search index` : ""}, ` +
+      console.log(`${id}: ${files} tiles (${empty} empty), ${(bytes / 1048576).toFixed(1)} MB${indexed ? `, ${indexed} in the search index` : ""}, ` +
         `${((performance.now() - t0) / 1000).toFixed(1)} s`);
     }
     console.log(`site/: ${maps.map((m) => `${m.id} (${m.layers.length} layers)`).join(", ")}; tile size ${TILE_SIZE} px`);
