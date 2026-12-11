@@ -1,0 +1,27 @@
+{
+  "name": "hajkigo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fast web map for Swedish municipalities: PostGIS vector tiles, OpenLayers viewer, admin page. One Node process.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node app/build.mjs",
+    "start": "node app/server/start.mjs",
+    "db:init": "node tools/db/run_sql.mjs db/schema.sql",
+    "db:demo": "node tools/db/run_sql.mjs db/demo_data.sql",
+    "db:goteborg": "node tools/db/run_sql.mjs db/demo_goteborg.sql",
+    "site:export": "node tools/static/export_config.mjs goteborg",
+    "site:build": "npm run build && node tools/static/build_site.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "ol": "10.6.1",
+    "pg": "8.16.3",
+    "proj4": "2.19.10"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  }
+}

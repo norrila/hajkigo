@@ -1,0 +1,92 @@
+/* viewer.css — layout of the map page. Windows placement: toolbar top,
+   navigation (layers) left, status bar bottom, close buttons top right. */
+body { display: grid; grid-template-rows: auto 1fr auto; height: 100dvh; }
+header { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--border); }
+header h1 { font-size: var(--size-l); margin: 0 12px 0 0; white-space: nowrap; }
+.toolbar { display: flex; gap: 6px; margin-left: auto; }
+.search { position: relative; flex: 1 1 320px; max-width: 420px; }
+.search input { width: 100%; padding: 7px 10px; border: 1px solid var(--control-border); border-radius: var(--radius); background: var(--bg); }
+.search ul { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 4px 0; list-style: none;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); max-height: 60vh; overflow: auto; }
+.search li { padding: 6px 10px; cursor: pointer; }
+.search li[aria-selected="true"], .search li:hover { background: var(--panel); }
+.search li small { color: var(--muted); margin-left: 6px; }
+main { position: relative; display: grid; grid-template-columns: auto 1fr auto; min-height: 0; }
+aside { width: 300px; overflow: auto; background: var(--panel); border-right: 1px solid var(--border); padding: 8px 12px; }
+aside[hidden] { display: none; }
+aside h2 { font-size: var(--size-m); margin: 4px 0 8px; display: flex; align-items: center; justify-content: space-between; }
+/* The map's column is named, not left to auto-placement: when the layer list is hidden or (narrow
+   screens) lifted out of the grid, auto-placement would put the map in the first, auto-sized column,
+   where it shrinks to 0 px wide. */
+#map { position: relative; min-width: 0; grid-column: 2; }
+/* Inside the map, so the panels beside it do not cover the outline. */
+#map:focus-visible { outline-offset: -3px; }
+/* The point Enter asks about (main.js, keyboard): the centre, shown only while the map has keyboard focus. */
+#map:focus-visible::after { content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px;
+  border: 2px solid var(--highlight); border-radius: 50%; box-shadow: 0 0 0 2px var(--bg); pointer-events: none; z-index: 1; }
+.panel-right { border-right: 0; border-left: 1px solid var(--border); width: 340px; }
+details { margin: 4px 0 8px; }
+summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
+.layer { display: grid; grid-template-columns: auto 18px 1fr; align-items: center; gap: 6px; padding: 3px 0; }
+.layer input[type="range"] { grid-column: 3; width: 100%; }
+.swatch { width: 18px; height: 14px; }
+.legend { grid-column: 2 / 4; justify-self: start; max-width: 100%; background: var(--legend-bg); border-radius: var(--radius); padding: 2px 4px; }
+.feature { border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 8px; margin: 0 0 8px; background: var(--bg); }
+.feature h3 { font-size: var(--size-m); margin: 0 0 4px; }
+.feature table { width: 100%; border-collapse: collapse; font-size: var(--size-s); }
+.feature .template { font-size: var(--size-s); overflow-wrap: anywhere; }
+.feature .template :is(h4, h5, h6, p, ul) { margin: 0 0 4px; }
+.feature .template img { max-width: 100%; height: auto; }
+.feature th { text-align: left; color: var(--muted); font-weight: normal; padding-right: 8px; vertical-align: top; }
+.hint { color: var(--muted); font-size: var(--size-s); }
+footer { display: flex; gap: 16px; padding: 3px 10px; font-size: var(--size-s); background: var(--panel); border-top: 1px solid var(--border); font-family: var(--mono); }
+footer .map-title { margin-left: auto; font-family: var(--font); }
+footer a { font-family: var(--font); color: var(--accent); }
+.measure-tip { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-size: var(--size-s); white-space: nowrap; }
+.zoom { position: absolute; top: 10px; right: 10px; display: grid; gap: 4px; z-index: 5; }
+.toast { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 6px 12px; border-radius: var(--radius); z-index: 30; }
+.ol-attribution { position: absolute; right: 4px; bottom: 4px; font-size: 11px; background: rgb(255 255 255 / 0.8); color: #1b1f24; padding: 0 4px; border-radius: 3px; }
+.ol-attribution ul { margin: 0; padding: 0; list-style: none; }
+.ol-attribution button { display: none; }
+.ol-scale-line { position: absolute; left: 8px; bottom: 8px; background: rgb(255 255 255 / 0.8); padding: 2px; border-radius: 3px; }
+.ol-scale-line-inner { border: 1px solid #1b1f24; border-top: 0; color: #1b1f24; font-size: 11px; text-align: center; }
+#report-view { display: none; }
+.print-form { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: center; margin-bottom: 8px; }
+.print-form :is(input, select) { padding: 4px 6px; border: 1px solid var(--control-border); border-radius: var(--radius); background: var(--bg); }
+.sketch-form fieldset { border: 1px solid var(--border); border-radius: var(--radius); margin: 0 0 8px; padding: 4px 8px 6px; }
+.sketch-form legend { font-size: var(--size-s); color: var(--muted); }
+.sketch-form .choice { display: inline-flex; align-items: center; gap: 4px; margin: 2px 10px 2px 0; }
+.sketch-form > input { width: 100%; padding: 4px 6px; margin: 2px 0 8px; border: 1px solid var(--control-border); border-radius: var(--radius); background: var(--bg); }
+/* The swatch is outlined in the text colour, so a light colour (yellow) still shows its edge (WCAG 2.2 1.4.11). */
+.sketch-form .swatch { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--text); border-radius: 3px; }
+@media (max-width: 760px) {
+  aside { position: absolute; z-index: 10; top: 0; bottom: 0; left: 0; width: min(300px, 85vw); box-shadow: var(--shadow); }
+  .panel-right { left: auto; right: 0; }
+  header h1 { display: none; }
+  /* The search gets its own row and the tools wrap, so the header never outgrows a phone's width. */
+  header { flex-wrap: wrap; }
+  .search { order: 1; flex-basis: 100%; max-width: none; }
+  .toolbar { flex: 1; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+}
+@media print {
+  header, main, footer { display: none !important; }
+  #report-view { display: block; padding: 0 8mm; color: #000; background: #fff; }
+  #report-view img { max-width: 100%; border: 1px solid #999; }
+  #report-view table { border-collapse: collapse; width: 100%; margin-bottom: 6mm; font-size: 9pt; }
+  /* The print sheet: sizes in mm come from app/shared/print.mjs, set on the elements. */
+  #report-view.sheet { padding: 0; break-inside: avoid; overflow: hidden; }
+  #report-view.sheet h1 { margin: 0; font-size: 16pt; display: flex; align-items: center; }
+  #report-view.sheet img { display: block; max-width: none; border: 0; outline: 0.3mm solid #000; outline-offset: -0.3mm; }
+  .sheet-map { position: relative; }
+  .print-legend { position: absolute; left: 3mm; bottom: 3mm; max-width: 40%; max-height: 80%; overflow: hidden;
+    background: #fff; border: 0.3mm solid #000; padding: 2mm 3mm; font-size: 8pt; }
+  .print-legend h2 { font-size: 9pt; margin: 0 0 1mm; }
+  .print-legend ul { list-style: none; margin: 0; padding: 0; }
+  .print-legend li { display: grid; grid-template-columns: 18px 1fr; align-items: center; gap: 0 2mm; margin: 0.8mm 0; }
+  #report-view.sheet .print-legend img { grid-column: 2; outline: 0; max-width: 100%; }
+  .sheet-foot { display: flex; align-items: center; gap: 6mm; font-size: 8pt; }
+  .scale-bar-box { position: relative; flex: none; padding-bottom: 3.5mm; margin: 0 6mm 0 2mm; }
+  .scale-bar-box svg { display: block; }
+  .scale-bar-box span { position: absolute; left: 0; bottom: 0; transform: translateX(-50%); white-space: nowrap; }
+  #report-view th, #report-view td { border: 1px solid #999; padding: 2px 4px; text-align: left; }
+}

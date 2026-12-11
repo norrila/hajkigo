@@ -1,0 +1,154 @@
+{
+  "id": "goteborg",
+  "title": "Göteborg (öppna data)",
+  "center": [
+    319758,
+    6400326
+  ],
+  "zoom": 10,
+  "tools": [
+    "search",
+    "info",
+    "measure",
+    "print",
+    "sketch",
+    "share",
+    "position",
+    "coordinates"
+  ],
+  "toolOptions": {
+    "print": {
+      "scales": [
+        200,
+        400,
+        1000,
+        2000,
+        5000,
+        10000,
+        25000,
+        50000,
+        100000,
+        200000
+      ],
+      "dpis": [
+        72,
+        150,
+        300
+      ]
+    },
+    "search": {
+      "maxHits": 10,
+      "minChars": 2
+    }
+  },
+  "accessibilityUrl": null,
+  "layers": [
+    {
+      "id": "gbg_stadskarta",
+      "title": "Stadskarta",
+      "kind": "wms",
+      "group": null,
+      "visible": true,
+      "opacity": 1,
+      "background": true,
+      "queryable": false,
+      "geometryType": null,
+      "searchable": false,
+      "searchColumn": null,
+      "searchUrl": null,
+      "style": {},
+      "url": "https://opengeodata.goteborg.se/services/stadskarta/wms/v4",
+      "serviceLayer": "stadskarta",
+      "tileMatrix": null,
+      "infoColumns": null,
+      "infoUrl": null,
+      "infoTemplate": null,
+      "attribution": "Göteborgs Stad, CC0",
+      "minZoom": null,
+      "maxZoom": null
+    },
+    {
+      "id": "gbg_orto",
+      "title": "Ortofoto",
+      "kind": "wms",
+      "group": null,
+      "visible": false,
+      "opacity": 1,
+      "background": true,
+      "queryable": true,
+      "geometryType": null,
+      "searchable": false,
+      "searchColumn": null,
+      "searchUrl": null,
+      "style": {},
+      "url": "https://opengeodata.goteborg.se/services/ortofoto/wms/v1",
+      "serviceLayer": "orto",
+      "tileMatrix": null,
+      "infoColumns": null,
+      "infoUrl": null,
+      "infoTemplate": null,
+      "attribution": "Göteborgs Stad, CC0",
+      "minZoom": null,
+      "maxZoom": null
+    },
+    {
+      "id": "gbg_bebyggelse",
+      "title": "Byggnader",
+      "kind": "wms",
+      "group": "Göteborgs Stad",
+      "visible": false,
+      "opacity": 1,
+      "background": false,
+      "queryable": false,
+      "geometryType": null,
+      "searchable": false,
+      "searchColumn": null,
+      "searchUrl": null,
+      "style": {},
+      "url": "https://opengeodata.goteborg.se/services/stadskarta/wms/v4",
+      "serviceLayer": "bebyggelse",
+      "tileMatrix": null,
+      "infoColumns": null,
+      "infoUrl": null,
+      "infoTemplate": null,
+      "attribution": "Göteborgs Stad, CC0",
+      "minZoom": null,
+      "maxZoom": null
+    },
+    {
+      "id": "gbg_adresser",
+      "title": "Adresser",
+      "kind": "wfs",
+      "group": "Göteborgs Stad",
+      "visible": true,
+      "opacity": 1,
+      "background": false,
+      "queryable": true,
+      "geometryType": null,
+      "searchable": true,
+      "searchColumn": "adress",
+      "searchUrl": null,
+      "style": {
+        "fill": "#D55E00",
+        "width": 1,
+        "radius": 4,
+        "stroke": "#FFFFFF"
+      },
+      "url": "https://opengeodata.goteborg.se/services/adresser/wfs/v1",
+      "serviceLayer": "adresser-v1:adresser",
+      "tileMatrix": null,
+      "infoColumns": [
+        "adress",
+        "gatunamn",
+        "nummer",
+        "littera"
+      ],
+      "infoUrl": null,
+      "infoTemplate": "## {adress}\n\nGata: {gatunamn}",
+      "attribution": "Göteborgs Stad, CC0",
+      "minZoom": 12,
+      "maxZoom": null
+    }
+  ],
+  "user": null
+}

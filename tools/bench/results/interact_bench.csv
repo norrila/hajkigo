@@ -1,0 +1,41 @@
+timestamp,machine,browser,target,url,query,run,click_ms,click_req,click_kB,search_ms,search_net_ms,search_req,search_kB
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,hajkigo,http://127.0.0.1:8080/?map=demo,"DEMO 85",1,271,1,0.9,225,4,1,0.7
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,hajkigo,http://127.0.0.1:8080/?map=demo,"DEMO 85",2,273,1,0.9,216,6,1,0.7
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,hajkigo,http://127.0.0.1:8080/?map=demo,"DEMO 85",3,270,1,0.9,221,3,1,0.7
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,hajkigo,http://127.0.0.1:8080/?map=demo,"DEMO 85",4,273,1,0.9,223,3,1,0.7
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,hajkigo,http://127.0.0.1:8080/?map=demo,"DEMO 85",5,259,1,0.9,220,3,1,0.7
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,hajk_gs,http://127.0.0.1:3003/?m=geoserver,"DEMO 85",1,289,4,3.6,420,75,3,8.2
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,hajk_gs,http://127.0.0.1:3003/?m=geoserver,"DEMO 85",2,282,4,3.6,433,68,3,8.2
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,hajk_gs,http://127.0.0.1:3003/?m=geoserver,"DEMO 85",3,323,4,3.6,363,35,3,8.2
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,hajk_gs,http://127.0.0.1:3003/?m=geoserver,"DEMO 85",4,277,4,3.6,362,37,3,8.2
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,hajk_gs,http://127.0.0.1:3003/?m=geoserver,"DEMO 85",5,271,4,3.6,367,33,3,8.2
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,origo_gs,http://127.0.0.1:9966/geoserver.html,,1,16,2,1.9,,,,
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,origo_gs,http://127.0.0.1:9966/geoserver.html,,2,19,2,1.9,,,,
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,origo_gs,http://127.0.0.1:9966/geoserver.html,,3,18,2,1.9,,,,
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,origo_gs,http://127.0.0.1:9966/geoserver.html,,4,17,2,1.9,,,,
+2026-11-13T09:30:19.481Z,test-machine,chrome.exe,origo_gs,http://127.0.0.1:9966/geoserver.html,,5,18,2,1.9,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,hajkigo_gs,http://127.0.0.1:8080/?map=geoserver,,1,276,4,3.6,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,hajkigo_gs,http://127.0.0.1:8080/?map=geoserver,,2,293,4,3.6,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,hajkigo_gs,http://127.0.0.1:8080/?map=geoserver,,3,274,4,3.6,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,hajkigo_gs,http://127.0.0.1:8080/?map=geoserver,,4,274,4,3.6,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,hajkigo_gs,http://127.0.0.1:8080/?map=geoserver,,5,270,4,3.6,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,hajk_gs,http://127.0.0.1:3003/?m=geoserver,,1,281,4,3.6,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,hajk_gs,http://127.0.0.1:3003/?m=geoserver,,2,285,4,3.6,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,hajk_gs,http://127.0.0.1:3003/?m=geoserver,,3,282,4,3.6,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,hajk_gs,http://127.0.0.1:3003/?m=geoserver,,4,281,4,3.6,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,hajk_gs,http://127.0.0.1:3003/?m=geoserver,,5,280,4,3.6,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,origo_gs,http://127.0.0.1:9966/geoserver.html,,1,14,2,1.9,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,origo_gs,http://127.0.0.1:9966/geoserver.html,,2,16,2,1.9,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,origo_gs,http://127.0.0.1:9966/geoserver.html,,3,22,2,1.9,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,origo_gs,http://127.0.0.1:9966/geoserver.html,,4,17,2,1.9,,,,
+2026-11-13T11:28:38.640Z,test-machine,chrome.exe,origo_gs,http://127.0.0.1:9966/geoserver.html,,5,16,2,1.9,,,,
+2026-11-13T12:02:38.027Z,test-machine,chrome.exe,hajkigo,http://127.0.0.1:8080/?map=demo,"DEMO 85",1,13,1,0.9,228,5,1,0.7
+2026-11-13T12:02:38.027Z,test-machine,chrome.exe,hajkigo,http://127.0.0.1:8080/?map=demo,"DEMO 85",2,12,1,0.9,223,4,1,0.7
+2026-11-13T12:02:38.027Z,test-machine,chrome.exe,hajkigo,http://127.0.0.1:8080/?map=demo,"DEMO 85",3,7,1,0.9,216,5,1,0.7
+2026-11-13T12:02:38.027Z,test-machine,chrome.exe,hajkigo,http://127.0.0.1:8080/?map=demo,"DEMO 85",4,14,1,0.9,226,7,1,0.7
+2026-11-13T12:02:38.027Z,test-machine,chrome.exe,hajkigo,http://127.0.0.1:8080/?map=demo,"DEMO 85",5,16,1,0.9,209,4,1,0.7
+2026-11-13T12:02:38.027Z,test-machine,chrome.exe,hajkigo_gs,http://127.0.0.1:8080/?map=geoserver,,1,66,4,3.6,,,,
+2026-11-13T12:02:38.027Z,test-machine,chrome.exe,hajkigo_gs,http://127.0.0.1:8080/?map=geoserver,,2,21,4,3.6,,,,
+2026-11-13T12:02:38.027Z,test-machine,chrome.exe,hajkigo_gs,http://127.0.0.1:8080/?map=geoserver,,3,21,4,3.6,,,,
+2026-11-13T12:02:38.027Z,test-machine,chrome.exe,hajkigo_gs,http://127.0.0.1:8080/?map=geoserver,,4,21,4,3.6,,,,
+2026-11-13T12:02:38.027Z,test-machine,chrome.exe,hajkigo_gs,http://127.0.0.1:8080/?map=geoserver,,5,18,4,3.6,,,,

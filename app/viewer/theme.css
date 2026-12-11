@@ -1,0 +1,53 @@
+/* theme.css — design tokens shared by viewer and admin. Light is the base;
+   dark follows prefers-color-scheme unless the user picked one (data-theme,
+   persisted in localStorage). Accent is Okabe–Ito blue #0072B2 (CVD-safe);
+   text/background pairs are at least 4.5:1 (WCAG 2.2 1.4.3). */
+:root {
+  --bg: #ffffff;
+  --panel: #f6f7f9;
+  /* Service legend images (WMS GetLegendGraphic) are drawn for white paper: dark text on
+     transparency. Kept white in the dark theme too, or their text would vanish. */
+  --legend-bg: #ffffff;
+  --text: #1b1f24;
+  --muted: #555e69;
+  --border: #c4cad2; /* dividers only: decoration, no contrast minimum */
+  /* The edge of a button or input, its only outline: at least 3:1 against --bg and --panel
+     (WCAG 2.2 1.4.11 Non-text Contrast); 3.84 and 3.59 here, 4.19 and 3.68 in dark. */
+  --control-border: #7a838e;
+  --accent: #0072b2;
+  --accent-text: #ffffff;
+  --highlight: #d55e00;
+  --focus: #0072b2;
+  --shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  --font: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --size-s: 0.8125rem;
+  --size-m: 0.9375rem;
+  --size-l: 1.125rem;
+  --radius: 6px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15181c; --panel: #1f242a; --text: #e8ebef; --muted: #a9b2bd;
+    --border: #3d4650; --control-border: #717c88; --accent: #56b4e9; --accent-text: #0b0d10; --focus: #56b4e9;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15181c; --panel: #1f242a; --text: #e8ebef; --muted: #a9b2bd;
+  --border: #3d4650; --control-border: #717c88; --accent: #56b4e9; --accent-text: #0b0d10; --focus: #56b4e9;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: var(--size-m)/1.4 var(--font); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--control-border);
+  border-radius: var(--radius); background: var(--bg); cursor: pointer; }
+.icon-btn:hover { border-color: var(--accent); }
+.icon-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.btn { padding: 6px 12px; border: 1px solid var(--control-border); border-radius: var(--radius); background: var(--bg); cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

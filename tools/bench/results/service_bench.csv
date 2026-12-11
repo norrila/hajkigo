@@ -1,0 +1,45 @@
+date,machine,cpus,phase,server,unit,n,median_ms,p95_ms,per_second,median_kB,errors,first_error,note
+2026-11-13T06:38:04.554Z,test-machine,24,tile_render,geoserver,request,12240,6.47,10.67,844.2,10.3,0,,second run; INVALID: Node fetch ~15.6 ms stall per request on Windows
+2026-11-13T06:38:04.554Z,test-machine,24,tile_cold,geoserver,request,12240,2.28,207.74,180.0,10.3,0,,second run; INVALID: Node fetch ~15.6 ms stall per request on Windows
+2026-11-13T06:38:04.554Z,test-machine,24,tile_warm,geoserver,request,12240,2.00,16.26,1820.5,10.3,0,,second run; INVALID: Node fetch ~15.6 ms stall per request on Windows
+2026-11-13T06:38:04.554Z,test-machine,24,tile_cold,hajkigo,request,12240,2.32,11.35,1793.9,0.1,0,,second run; INVALID: Node fetch ~15.6 ms stall per request on Windows
+2026-11-13T06:38:04.554Z,test-machine,24,tile_warm,hajkigo,request,12240,15.45,16.56,461.5,0.1,0,,second run; INVALID: Node fetch ~15.6 ms stall per request on Windows
+2026-11-13T06:38:04.554Z,test-machine,24,click,geoserver,click,200,15.74,25.01,60.6,0.7,0,,second run; INVALID: Node fetch ~15.6 ms stall per request on Windows
+2026-11-13T06:38:04.554Z,test-machine,24,click,hajkigo,click,200,15.70,17.50,64.8,0.6,0,,second run; INVALID: Node fetch ~15.6 ms stall per request on Windows
+2026-11-13T06:38:04.554Z,test-machine,24,search,geoserver,search,200,25.48,34.41,39.2,2.5,0,,second run; INVALID: Node fetch ~15.6 ms stall per request on Windows
+2026-11-13T06:38:04.554Z,test-machine,24,search,hajkigo,search,200,15.89,28.64,63.0,1.5,0,,second run; INVALID: Node fetch ~15.6 ms stall per request on Windows
+2026-11-13T06:38:04.554Z,test-machine,24,admin_save,geoserver,save,20,30.92,38.43,32.3,0.0,0,,second run; INVALID: Node fetch ~15.6 ms stall per request on Windows
+2026-11-13T06:38:04.554Z,test-machine,24,admin_save,hajkigo,save,20,46.47,57.54,22.1,0.0,0,,second run; INVALID: Node fetch ~15.6 ms stall per request on Windows
+2026-11-13T06:39:55.974Z,test-machine,24,tile_render,geoserver,request,12240,4.31,6.22,1523.8,6.7,0,,INVALID: GeoServer parcel layer disabled by a partial REST save
+2026-11-13T06:39:55.974Z,test-machine,24,tile_cold,geoserver,request,9180,0.98,207.29,184.0,8.2,3060,http://127.0.0.1:8090/geoserver/gwc/service/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=hajkigo:parcel&STYLE=&TILEMATRIXSET=hajkigo_3006&TILEMATRIX=hajkigo_3006:12&TILEROW=1866&TILECOL=1816&,INVALID: GeoServer parcel layer disabled by a partial REST save
+2026-11-13T06:39:55.974Z,test-machine,24,tile_warm,geoserver,request,9180,0.91,1.18,5047.2,8.2,3060,http://127.0.0.1:8090/geoserver/gwc/service/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetTile&LAYER=hajkigo:parcel&STYLE=&TILEMATRIXSET=hajkigo_3006&TILEMATRIX=hajkigo_3006:12&TILEROW=1866&TILECOL=1816&,INVALID: GeoServer parcel layer disabled by a partial REST save
+2026-11-13T06:39:55.974Z,test-machine,24,tile_cold,hajkigo,request,12240,1.10,2.36,4595.2,0.1,0,,INVALID: GeoServer parcel layer disabled by a partial REST save
+2026-11-13T06:39:55.974Z,test-machine,24,tile_warm,hajkigo,request,12240,0.24,0.37,23570.1,0.1,0,,INVALID: GeoServer parcel layer disabled by a partial REST save
+2026-11-13T06:39:55.974Z,test-machine,24,click,geoserver,click,200,0.67,0.99,1345.3,0.4,0,,INVALID: GeoServer parcel layer disabled by a partial REST save
+2026-11-13T06:39:55.974Z,test-machine,24,click,hajkigo,click,200,1.18,1.53,821.0,0.3,0,,INVALID: GeoServer parcel layer disabled by a partial REST save
+2026-11-13T06:39:55.974Z,test-machine,24,search,geoserver,search,0,NaN,NaN,0.0,NaN,200,http://127.0.0.1:8090/geoserver/hajkigo/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=hajkigo:parcel&COUNT=10&OUTPUTFORMAT=application/json&CQL_FILTER=designation%20ILIKE%20'V%C3%A5r%25':,INVALID: GeoServer parcel layer disabled by a partial REST save
+2026-11-13T06:39:55.974Z,test-machine,24,search,hajkigo,search,200,0.96,13.47,346.7,0.4,0,,INVALID: GeoServer parcel layer disabled by a partial REST save
+2026-11-13T06:39:55.974Z,test-machine,24,admin_save,geoserver,save,20,17.27,21.27,56.6,0.0,0,,INVALID: GeoServer parcel layer disabled by a partial REST save
+2026-11-13T06:39:55.974Z,test-machine,24,admin_save,hajkigo,save,20,32.39,47.69,30.3,0.0,0,,INVALID: GeoServer parcel layer disabled by a partial REST save
+2026-11-13T06:43:27.848Z,test-machine,24,tile_render,geoserver,request,12240,4.58,6.28,1251.2,10.3,0,,warm-up run; node:http client; whole-record GeoServer save
+2026-11-13T06:43:27.848Z,test-machine,24,tile_cold,geoserver,request,12240,0.99,215.68,188.3,10.3,0,,warm-up run; node:http client; whole-record GeoServer save
+2026-11-13T06:43:27.848Z,test-machine,24,tile_warm,geoserver,request,12240,0.96,1.30,5693.4,10.3,0,,warm-up run; node:http client; whole-record GeoServer save
+2026-11-13T06:43:27.848Z,test-machine,24,tile_cold,hajkigo,request,12240,1.16,2.59,4304.9,0.1,0,,warm-up run; node:http client; whole-record GeoServer save
+2026-11-13T06:43:27.848Z,test-machine,24,tile_warm,hajkigo,request,12240,0.32,0.49,17628.4,0.1,0,,warm-up run; node:http client; whole-record GeoServer save
+2026-11-13T06:43:27.848Z,test-machine,24,click,geoserver,click,200,7.46,9.72,131.1,0.5,0,,warm-up run; node:http client; whole-record GeoServer save
+2026-11-13T06:43:27.848Z,test-machine,24,click,hajkigo,click,200,1.30,1.62,753.0,0.3,0,,warm-up run; node:http client; whole-record GeoServer save
+2026-11-13T06:43:27.848Z,test-machine,24,search,geoserver,search,200,16.84,19.71,61.9,2.5,0,,warm-up run; node:http client; whole-record GeoServer save
+2026-11-13T06:43:27.848Z,test-machine,24,search,hajkigo,search,200,1.11,13.51,465.4,0.4,0,,warm-up run; node:http client; whole-record GeoServer save
+2026-11-13T06:43:27.848Z,test-machine,24,admin_save,geoserver,save,20,24.53,27.02,41.6,0.0,0,,warm-up run; node:http client; whole-record GeoServer save
+2026-11-13T06:43:27.848Z,test-machine,24,admin_save,hajkigo,save,20,31.34,43.82,31.3,0.0,0,,warm-up run; node:http client; whole-record GeoServer save
+2026-11-13T06:44:55.388Z,test-machine,24,tile_render,geoserver,request,12240,4.85,6.76,1179.5,10.3,0,,"measured run, after warm-up; node:http client; whole-record GeoServer save"
+2026-11-13T06:44:55.388Z,test-machine,24,tile_cold,geoserver,request,12240,1.01,214.88,190.1,10.3,0,,"measured run, after warm-up; node:http client; whole-record GeoServer save"
+2026-11-13T06:44:55.388Z,test-machine,24,tile_warm,geoserver,request,12240,0.99,1.36,5566.8,10.3,0,,"measured run, after warm-up; node:http client; whole-record GeoServer save"
+2026-11-13T06:44:55.388Z,test-machine,24,tile_cold,hajkigo,request,12240,1.27,2.45,4129.4,0.1,0,,"measured run, after warm-up; node:http client; whole-record GeoServer save"
+2026-11-13T06:44:55.388Z,test-machine,24,tile_warm,hajkigo,request,12240,0.30,0.43,20134.3,0.1,0,,"measured run, after warm-up; node:http client; whole-record GeoServer save"
+2026-11-13T06:44:55.388Z,test-machine,24,click,geoserver,click,200,6.60,8.89,150.2,0.7,0,,"measured run, after warm-up; node:http client; whole-record GeoServer save"
+2026-11-13T06:44:55.388Z,test-machine,24,click,hajkigo,click,200,1.18,1.63,819.5,0.6,0,,"measured run, after warm-up; node:http client; whole-record GeoServer save"
+2026-11-13T06:44:55.388Z,test-machine,24,search,geoserver,search,200,16.45,21.00,63.9,2.5,0,,"measured run, after warm-up; node:http client; whole-record GeoServer save"
+2026-11-13T06:44:55.388Z,test-machine,24,search,hajkigo,search,200,1.08,13.27,348.9,0.4,0,,"measured run, after warm-up; node:http client; whole-record GeoServer save"
+2026-11-13T06:44:55.388Z,test-machine,24,admin_save,geoserver,save,20,21.24,26.12,47.5,0.0,0,,"measured run, after warm-up; node:http client; whole-record GeoServer save"
+2026-11-13T06:44:55.388Z,test-machine,24,admin_save,hajkigo,save,20,33.28,52.94,29.5,0.0,0,,"measured run, after warm-up; node:http client; whole-record GeoServer save"

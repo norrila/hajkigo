@@ -1,0 +1,20 @@
+# Build output and installed packages of the merged upstream projects
+node_modules/
+upstream/origo/build/
+upstream/origo/dist/style.css
+upstream/hajk/apps/client/build/
+upstream/hajk/apps/backend/static/client/
+upstream/hajk/apps/backend/logs/
+# Local settings and secrets
+.env
+db/local/
+# Throwaway work
+scratch/
+app/dist/
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+graft/
+# Windows service (tools/service/service.mjs): WinSW copy, its settings, its logs
+/service/
+# Static demo site, built by tools/static/build_site.mjs
+_site/

@@ -1,0 +1,22 @@
+/* admin.css — the admin page: navigation left, content right. */
+body { display: grid; grid-template-columns: 200px 1fr; min-height: 100dvh; }
+nav { background: var(--panel); border-right: 1px solid var(--border); padding: 12px; }
+nav h1 { font-size: var(--size-l); margin: 0 0 12px; }
+nav a { display: block; padding: 6px 8px; border-radius: var(--radius); color: var(--text); text-decoration: none; }
+nav a[aria-current="page"] { background: var(--accent); color: var(--accent-text); }
+main { padding: 16px 24px; overflow: auto; }
+h2 { font-size: var(--size-l); margin: 0 0 12px; }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-s); }
+th, td { border-bottom: 1px solid var(--border); padding: 5px 8px; text-align: left; vertical-align: middle; }
+th { color: var(--muted); font-weight: 600; }
+form { display: grid; grid-template-columns: 180px minmax(0, 480px); gap: 8px 12px; align-items: center; margin: 16px 0; padding: 12px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+form .wide { grid-column: 1 / -1; }
+input, select, textarea { padding: 5px 8px; border: 1px solid var(--control-border); border-radius: var(--radius); background: var(--bg); width: 100%; }
+input[type="checkbox"] { width: auto; }
+textarea { font-family: var(--mono); min-height: 70px; }
+.actions { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
+.btn .icon { width: 16px; height: 16px; vertical-align: -3px; }
+.error { color: #b00020; border: 1px solid currentColor; padding: 8px; border-radius: var(--radius); }
+.ok { color: var(--muted); }
+.hint { color: var(--muted); font-size: var(--size-s); }
