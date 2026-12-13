@@ -81,6 +81,8 @@ export const sv = {
   mapKeys: "Karta. Piltangenter flyttar kartan, plus och minus zoomar, Enter visar information i mitten.",
   zoomIn: "Zooma in",
   zoomOut: "Zooma ut",
+  zoomInToSee: "Syns när du zoomar in",
+  zoomOutToSee: "Syns när du zoomar ut",
   coordinates: "Koordinater",
   scale: "Skala",
   loadError: "Kartan kunde inte laddas",

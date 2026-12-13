@@ -388,6 +388,7 @@ function renderLayerList() {
       <input type="checkbox" id="lyr-${l.id}" data-layer="${l.id}" ${olLayers.get(l.id).getVisible() ? "checked" : ""}>
       ${swatch(l)}
       <label for="lyr-${l.id}">${esc(l.title)}</label>
+      <small class="hint range-hint" data-range="${l.id}" hidden></small>
       <input type="range" min="0" max="1" step="0.05" value="${olLayers.get(l.id).getOpacity()}"
              data-opacity="${l.id}" aria-label="${t.opacity} ${esc(l.title)}">
       <div class="legend-slot" data-legend="${l.id}"></div>
@@ -415,8 +416,26 @@ function updateLegends() {
     }
   }
 }
+// A layer switched on but outside its zoom range draws nothing (Göteborg's addresses start at
+// level 12, the map opens at 10): the list greys it out and says which way to zoom.
+function updateRangeHints() {
+  const z = view.getZoom();
+  for (const hint of document.querySelectorAll("#layers [data-range]")) {
+    const layer = olLayers.get(hint.dataset.range);
+    const below = z <= layer.getMinZoom();
+    const above = z > layer.getMaxZoom();
+    const out = layer.getVisible() && (below || above);
+    hint.closest(".layer").classList.toggle("out-of-range", out);
+    hint.hidden = !out;
+    hint.textContent = out ? (below ? t.zoomInToSee : t.zoomOutToSee) : "";
+  }
+}
 renderLayerList();
-map.on("moveend", updateLegends);
+updateRangeHints();
+map.on("moveend", () => {
+  updateLegends();
+  updateRangeHints();
+});
 // "load" does not bubble, so it is caught on the way down.
 $("#layers").addEventListener("load", (ev) => {
   if (ev.target.matches?.("img.legend")) ev.target.hidden = ev.target.naturalHeight <= EMPTY_LEGEND_PX;
@@ -426,6 +445,7 @@ $("#layers").addEventListener("change", (ev) => {
   if (el.dataset.layer) {
     olLayers.get(el.dataset.layer).setVisible(el.checked);
     updateLegends();
+    updateRangeHints();
   }
   if (el.name === "bg") for (const l of cfg.layers.filter((x) => x.background)) olLayers.get(l.id).setVisible(l.id === el.value);
   writeHash();

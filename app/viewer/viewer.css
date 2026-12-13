@@ -30,6 +30,8 @@ summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
 .layer { display: grid; grid-template-columns: auto 18px 1fr; align-items: center; gap: 6px; padding: 3px 0; }
 .layer input[type="range"] { grid-column: 3; width: 100%; }
 .swatch { width: 18px; height: 14px; }
+.layer .range-hint { grid-column: 3; }
+.layer.out-of-range label { color: var(--muted); }
 .legend-slot { grid-column: 2 / 4; justify-self: start; max-width: 100%; }
 .legend-slot:empty, .legend[hidden] { display: none; }
 .legend { display: block; max-width: 100%; background: var(--legend-bg); border-radius: var(--radius); padding: 2px 4px; }
