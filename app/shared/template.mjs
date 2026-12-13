@@ -12,7 +12,11 @@
 // Safety: values and template text are HTML-escaped; links and images only to http(s)
 // (and links to mailto:), checked after the values are put in.
 
-const PLACEHOLDER = /(?<!{){([^{}|]+)}(?!})/g; // {name}; not {{...}} nor {name|filter}
+// {name}; not {{...}} nor {name|filter}. A match right after "{" is part of {{...}} and is skipped
+// (isPlaceholder): written without a lookbehind, which Safari only reads from 16.4 and which, in a
+// module-level literal, would stop the whole viewer from loading there.
+const PLACEHOLDER = /{([^{}|]+)}(?!})/g;
+const isPlaceholder = (text, index) => text[index - 1] !== "{";
 const SAFE_LINK = /^(https?:\/\/|mailto:)/i;
 const SAFE_IMAGE = /^https?:\/\//i;
 const LONE_URL = /^https?:\/\/\S+$/i;
@@ -23,7 +27,7 @@ const esc = (s) =>
 // The columns a template reads, in order of first use.
 export function templateFields(template) {
   if (!template) return [];
-  return [...new Set([...template.matchAll(PLACEHOLDER)].map((m) => m[1].trim()))];
+  return [...new Set([...template.matchAll(PLACEHOLDER)].filter((m) => isPlaceholder(template, m.index)).map((m) => m[1].trim()))];
 }
 
 // The columns a layer must hand over: the chosen ones plus the template's, in that order;
@@ -42,7 +46,8 @@ export function renderTemplate(template, properties) {
   const missing = templateFields(template).filter((f) => !(f in properties));
   // A misspelt column would leave a silent gap in every card; say so instead.
   if (missing.length) throw new Error(`the template reads ${missing.join(", ")}, which the feature does not have`);
-  const tokenised = template.replace(PLACEHOLDER, (_, name) => TOKEN(values.push(properties[name.trim()]) - 1));
+  const tokenised = template.replace(PLACEHOLDER, (whole, name, index) =>
+    isPlaceholder(template, index) ? TOKEN(values.push(properties[name.trim()]) - 1) : whole);
   // Markdown is applied to the escaped template text while the values are still tokens;
   // only then do the values go in, escaped, so a value's own * or [ ] stays literal.
   const raw = (s) => s.replace(TOKENS, (_, i) => String(values[i] ?? "")); // URLs, escaped once by the caller

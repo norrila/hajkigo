@@ -828,7 +828,9 @@ function printReport() {
       // A service without CORS headers taints the canvas; say so on the page.
       img = `<p><strong>${t.imageError}</strong> ${esc(e.message)}</p>`;
     }
-    const byLayer = Map.groupBy(list, (f) => f.layerTitle);
+    // Grouped by hand: Map.groupBy needs Safari 17.4, newer than the build's target (app/build.mjs).
+    const byLayer = new Map();
+    for (const f of list) byLayer.set(f.layerTitle, [...(byLayer.get(f.layerTitle) ?? []), f]);
     $("#report-view").className = "";
     $("#report-view").innerHTML = `<h1>${esc(cfg.title)} — ${t.reportTitle}</h1>
       <p>${t.reportCreated} ${new Date().toLocaleString("sv-SE")}</p>${img}
