@@ -34,12 +34,14 @@ SELECT l.id, l.title, l.kind, gbg.url, l.service_layer, 'Göteborgs Stad, CC0', 
      NULL, NULL, NULL, '{}', NULL),
     ('gbg_bebyggelse', 'Byggnader', 'wms', 'stadskarta', 'bebyggelse', false,
      NULL, NULL, NULL, '{}', NULL),
-    -- 101 872 addresses (numberMatched, 2026-12-11): drawn from view level 12 (1 m/px) so a view asks for a few hundred.
+    -- 101 872 addresses (numberMatched, 2026-12-11): drawn from view level 10 (4 m/px), the map's opening level,
+    -- so they show without zooming in. Measured 2026-12-14 around the opening centre, 1000 × 750 px view:
+    -- level 12 567 addresses, 11 1 826, 10 8 642 (about 3 MB of GeoJSON), 9 30 327 (too many to load per view).
     -- Colour: Okabe–Ito vermillion (CVD-safe); Okabe M, Ito K (2008) "Color Universal Design",
     -- https://jfly.uni-koeln.de/color/
     ('gbg_adresser', 'Adresser', 'wfs', 'adresser', 'adresser-v1:adresser', false,
      'adress', '{adress,gatunamn,nummer,littera}', E'## {adress}\n\nGata: {gatunamn}',
-     '{"stroke": "#FFFFFF", "fill": "#D55E00", "radius": 4, "width": 1}', 12),
+     '{"stroke": "#FFFFFF", "fill": "#D55E00", "radius": 4, "width": 1, "shrink_below_zoom": 12}', 10),
     ('gbg_orto_cog', 'Ortofoto centrum (COG)', 'cog', 'cog', NULL, false,
      NULL, NULL, NULL, '{}', NULL)
   ) AS l(id, title, kind, service, service_layer, is_background,

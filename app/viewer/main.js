@@ -187,27 +187,40 @@ document.body.innerHTML = `
 
 // ---------- layers ----------
 const styleCache = new Map();
-function olStyle(def, label) {
+function olStyle(def, label, radius = def.radius ?? DEFAULT_POINT_RADIUS) {
   const fill = def.fill ? new Fill({ color: def.fill }) : undefined;
   const stroke = def.stroke ? new Stroke({ color: def.stroke, width: def.width ?? 1 }) : undefined;
   return new Style({
     fill,
     stroke,
     // Points are drawn with the image; polygons and lines ignore it.
-    image: new CircleStyle({ radius: def.radius ?? DEFAULT_POINT_RADIUS, fill: fill ?? new Fill({ color: def.stroke }), stroke }),
+    image: new CircleStyle({ radius, fill: fill ?? new Fill({ color: def.stroke }), stroke }),
     text: label
       ? new Text({ text: label, font: LABEL_FONT, overflow: false, fill: new Fill({ color: "#1b1f24" }),
                    stroke: new Stroke({ color: "#ffffff", width: 3 }) })
       : undefined,
   });
 }
+// style.shrink_below_zoom: below that view level a point loses a pixel of radius per level, down to
+// MIN_SHRUNK_RADIUS, so a dense point layer (Göteborg's addresses) does not cover the map when zoomed out.
+const MIN_SHRUNK_RADIUS = 2;
 function styleFunction(layerCfg) {
   const def = layerCfg.style ?? {};
   const base = olStyle(def);
+  const radius = def.radius ?? DEFAULT_POINT_RADIUS;
+  const shrunk = new Map(); // radius → style
   return (feature, resolution) => {
+    const zoom = view.getZoomForResolution(resolution);
     // Vector tiles carry the label as "label" (the server picks the column); WFS features carry the column.
     const label = def.label && feature.get(layerCfg.kind === "wfs" ? def.label : "label");
-    if (!label || view.getZoomForResolution(resolution) < (def.label_min_zoom ?? 0)) return base;
+    if (def.shrink_below_zoom != null && zoom < def.shrink_below_zoom) {
+      const r = Math.max(MIN_SHRUNK_RADIUS, radius - Math.ceil(def.shrink_below_zoom - zoom));
+      if (r < radius) {
+        if (!shrunk.has(r)) shrunk.set(r, olStyle(def, undefined, r));
+        return shrunk.get(r); // no labels on shrunk points: the view is too far out to read them
+      }
+    }
+    if (!label || zoom < (def.label_min_zoom ?? 0)) return base;
     // One style per label text, reused across tiles.
     const key = `${layerCfg.id}\u0000${label}`;
     let s = styleCache.get(key);

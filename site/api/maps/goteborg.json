@@ -156,7 +156,8 @@
         "fill": "#D55E00",
         "width": 1,
         "radius": 4,
-        "stroke": "#FFFFFF"
+        "stroke": "#FFFFFF",
+        "shrink_below_zoom": 12
       },
       "url": "https://opengeodata.goteborg.se/services/adresser/wfs/v1",
       "serviceLayer": "adresser-v1:adresser",
@@ -170,7 +171,7 @@
       "infoUrl": null,
       "infoTemplate": "## {adress}\n\nGata: {gatunamn}",
       "attribution": "Göteborgs Stad, CC0",
-      "minZoom": 12,
+      "minZoom": 10,
       "maxZoom": null
     }
   ],
